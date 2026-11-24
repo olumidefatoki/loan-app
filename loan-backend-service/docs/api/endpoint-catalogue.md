@@ -3,6 +3,7 @@
 Source: `docs/api/openapi.json`, exported from the running springdoc group `v1`.
 258 operations on 208 paths.
 Every operation accepts optional `X-Correlation-Id` and documents the error envelope.
+Create operations are HTTP 201. Accepted operations are HTTP 202. Springdoc records both as 200 until this script reads the controller.
 Audience is the channel that may call the route. Customer and staff share a route when the service authorises both.
 
 ## Accounting
@@ -19,10 +20,10 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/admin/approval-delegations` | Bearer | 200 | List delegated approval limits |
-| `POST` | `/api/v1/admin/approval-delegations` | Bearer | 200 | Grant a delegated approval limit |
+| `POST` | `/api/v1/admin/approval-delegations` | Bearer | 201 | Grant a delegated approval limit |
 | `DELETE` | `/api/v1/admin/approval-delegations/{id}` | Bearer | 200 | Revoke a delegated approval limit |
 | `GET` | `/api/v1/admin/approval-matrices` | Bearer | 200 | List approval matrices |
-| `POST` | `/api/v1/admin/approval-matrices` | Bearer | 200 | Create an approval matrix draft |
+| `POST` | `/api/v1/admin/approval-matrices` | Bearer | 201 | Create an approval matrix draft |
 | `GET` | `/api/v1/admin/approval-matrices/{id}` | Bearer | 200 | Get an approval matrix and its versions |
 | `PUT` | `/api/v1/admin/approval-matrices/{id}` | Bearer | 200 | Update the draft approval matrix |
 | `DELETE` | `/api/v1/admin/approval-matrices/{id}` | Bearer | 200 | Delete an unused draft matrix |
@@ -62,13 +63,13 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/collaterals` | Bearer | 200 | List collateral |
-| `POST` | `/api/v1/collaterals` | Bearer | 200 | Register collateral |
+| `POST` | `/api/v1/collaterals` | Bearer | 201 | Register collateral |
 | `GET` | `/api/v1/collaterals/{id}` | Bearer | 200 | Get collateral |
 | `PUT` | `/api/v1/collaterals/{id}` | Bearer | 200 | Update collateral details |
-| `POST` | `/api/v1/collaterals/{id}/documents` | Bearer | 200 | Upload a collateral document |
+| `POST` | `/api/v1/collaterals/{id}/documents` | Bearer | 201 | Upload a collateral document |
 | `GET` | `/api/v1/collaterals/{id}/documents/{documentId}` | Bearer | 200 | Download a collateral document |
 | `POST` | `/api/v1/collaterals/{id}/release` | Bearer | 200 | Release collateral |
-| `POST` | `/api/v1/collaterals/{id}/valuations` | Bearer | 200 | Submit a valuation |
+| `POST` | `/api/v1/collaterals/{id}/valuations` | Bearer | 201 | Submit a valuation |
 | `POST` | `/api/v1/collaterals/{id}/valuations/{valuationId}/decision` | Bearer | 200 | Approve or reject a valuation |
 | `POST` | `/api/v1/collaterals/{id}/verify` | Bearer | 200 | Verify collateral |
 
@@ -117,9 +118,9 @@ Audience is the channel that may call the route. Customer and staff share a rout
 
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
-| `POST` | `/api/v1/admin/integrations/core-banking/disbursements` | Bearer | 200 | Submit an authorised disbursement |
+| `POST` | `/api/v1/admin/integrations/core-banking/disbursements` | Bearer | 202 | Submit an authorised disbursement |
 | `GET` | `/api/v1/admin/integrations/core-banking/health` | Bearer | 200 | Core banking integration health |
-| `POST` | `/api/v1/admin/integrations/core-banking/repayments` | Bearer | 200 | Submit a repayment posting |
+| `POST` | `/api/v1/admin/integrations/core-banking/repayments` | Bearer | 202 | Submit a repayment posting |
 | `GET` | `/api/v1/admin/integrations/core-banking/transactions` | Bearer | 200 | List core banking transactions |
 | `GET` | `/api/v1/admin/integrations/core-banking/transactions/{id}` | Bearer | 200 | Get a core banking transaction |
 | `POST` | `/api/v1/admin/integrations/core-banking/transactions/{id}/enquiry` | Bearer | 200 | Enquire on a core banking transaction |
@@ -142,10 +143,10 @@ Audience is the channel that may call the route. Customer and staff share a rout
 
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
-| `POST` | `/api/v1/credit-assessments` | Bearer | 200 | Open a credit assessment |
+| `POST` | `/api/v1/credit-assessments` | Bearer | 201 | Open a credit assessment |
 | `GET` | `/api/v1/credit-assessments/{id}` | Bearer | 200 | Get a credit assessment |
 | `POST` | `/api/v1/credit-assessments/{id}/bureau-check` | Bearer | 200 | Request a credit bureau check |
-| `POST` | `/api/v1/credit-assessments/{id}/comments` | Bearer | 200 | Add an assessment comment |
+| `POST` | `/api/v1/credit-assessments/{id}/comments` | Bearer | 201 | Add an assessment comment |
 | `POST` | `/api/v1/credit-assessments/{id}/evaluate` | Bearer | 200 | Evaluate a credit assessment |
 | `POST` | `/api/v1/credit-assessments/{id}/recommend` | Bearer | 200 | Submit an analyst recommendation |
 | `GET` | `/api/v1/credit-assessments/{id}/report` | Bearer | 200 | Get the credit assessment report |
@@ -155,14 +156,14 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/admin/credit-scoring/models` | Bearer | 200 | List scoring models |
-| `POST` | `/api/v1/admin/credit-scoring/models` | Bearer | 200 | Create a scoring model draft |
+| `POST` | `/api/v1/admin/credit-scoring/models` | Bearer | 201 | Create a scoring model draft |
 | `GET` | `/api/v1/admin/credit-scoring/models/{id}` | Bearer | 200 | Get a scoring model and its versions |
 | `PUT` | `/api/v1/admin/credit-scoring/models/{id}` | Bearer | 200 | Update the draft scoring version |
 | `DELETE` | `/api/v1/admin/credit-scoring/models/{id}` | Bearer | 200 | Delete a draft scoring model |
 | `POST` | `/api/v1/admin/credit-scoring/models/{id}/activate` | Bearer | 200 | Activate the draft scoring version |
-| `POST` | `/api/v1/admin/credit-scoring/models/{id}/versions` | Bearer | 200 | Add a draft scoring version |
+| `POST` | `/api/v1/admin/credit-scoring/models/{id}/versions` | Bearer | 201 | Add a draft scoring version |
 | `GET` | `/api/v1/admin/credit-scoring/rules` | Bearer | 200 | List assessment rules |
-| `POST` | `/api/v1/admin/credit-scoring/rules` | Bearer | 200 | Create an assessment rule |
+| `POST` | `/api/v1/admin/credit-scoring/rules` | Bearer | 201 | Create an assessment rule |
 | `GET` | `/api/v1/admin/credit-scoring/rules/{id}` | Bearer | 200 | Get an assessment rule |
 | `PUT` | `/api/v1/admin/credit-scoring/rules/{id}` | Bearer | 200 | Update an assessment rule |
 | `DELETE` | `/api/v1/admin/credit-scoring/rules/{id}` | Bearer | 200 | Delete an assessment rule |
@@ -176,7 +177,7 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | `POST` | `/api/v1/auth/logout` | Bearer | 200 | Revoke the current customer session and its refresh tokens |
 | `GET` | `/api/v1/auth/me` | Bearer | 200 | Return the authenticated customer or staff identity |
 | `POST` | `/api/v1/auth/refresh-token` | Public | 200 | Rotate a customer refresh token |
-| `POST` | `/api/v1/auth/register` | Public | 200 | Register an individual or SME customer |
+| `POST` | `/api/v1/auth/register` | Public | 201 | Register an individual or SME customer |
 | `POST` | `/api/v1/auth/reset-password` | Public | 200 | Reset a password with a one-time code and revoke existing sessions |
 | `POST` | `/api/v1/auth/verify-otp` | Public | 200 | Verify an email, phone, or password-reset code |
 
@@ -193,16 +194,16 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/customers` | Bearer | 200 | Search and look up customers |
-| `POST` | `/api/v1/customers` | Bearer | 200 | Create a customer |
+| `POST` | `/api/v1/customers` | Bearer | 201 | Create a customer |
 | `GET` | `/api/v1/customers/me` | Bearer | 200 | Get the signed-in customer's profile |
 | `GET` | `/api/v1/customers/{id}` | Bearer | 200 | Get a customer |
 | `PUT` | `/api/v1/customers/{id}` | Bearer | 200 | Update a customer |
 | `GET` | `/api/v1/customers/{id}/accounts` | Bearer | 200 | List customer bank accounts |
 | `POST` | `/api/v1/customers/{id}/accounts/verify` | Bearer | 200 | Verify a bank account |
-| `POST` | `/api/v1/customers/{id}/beneficial-owners` | Bearer | 200 | Add a beneficial owner |
-| `POST` | `/api/v1/customers/{id}/directors` | Bearer | 200 | Add a director |
+| `POST` | `/api/v1/customers/{id}/beneficial-owners` | Bearer | 201 | Add a beneficial owner |
+| `POST` | `/api/v1/customers/{id}/directors` | Bearer | 201 | Add a director |
 | `GET` | `/api/v1/customers/{id}/documents` | Bearer | 200 | List customer documents |
-| `POST` | `/api/v1/customers/{id}/documents` | Bearer | 200 | Upload a customer document |
+| `POST` | `/api/v1/customers/{id}/documents` | Bearer | 201 | Upload a customer document |
 | `GET` | `/api/v1/customers/{id}/documents/{documentId}` | Bearer | 200 | Download a customer document |
 | `POST` | `/api/v1/customers/{id}/individual-profile` | Bearer | 200 | Save an individual profile |
 | `GET` | `/api/v1/customers/{id}/kyc` | Bearer | 200 | Get KYC checks and review cases |
@@ -215,7 +216,7 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/admin/feature-flags` | Bearer | 200 | List feature flags |
-| `POST` | `/api/v1/admin/feature-flags` | Bearer | 200 | Create or update a feature flag |
+| `POST` | `/api/v1/admin/feature-flags` | Bearer | 200, 202 | Create or update a feature flag |
 | `DELETE` | `/api/v1/admin/feature-flags/{id}` | Bearer | 200 | Delete a feature flag that is not sensitive |
 
 ## Financial reports
@@ -243,10 +244,10 @@ Audience is the channel that may call the route. Customer and staff share a rout
 
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
-| `POST` | `/api/v1/guarantors` | Bearer | 200 | Register a guarantor |
+| `POST` | `/api/v1/guarantors` | Bearer | 201 | Register a guarantor |
 | `GET` | `/api/v1/guarantors/{id}` | Bearer | 200 | Get a guarantor |
 | `POST` | `/api/v1/guarantors/{id}/accept` | Bearer | 200 | Accept or reject a guarantee |
-| `POST` | `/api/v1/guarantors/{id}/documents` | Bearer | 200 | Upload a guarantor document |
+| `POST` | `/api/v1/guarantors/{id}/documents` | Bearer | 201 | Upload a guarantor document |
 | `GET` | `/api/v1/guarantors/{id}/documents/{documentId}` | Bearer | 200 | Download a guarantor document |
 | `POST` | `/api/v1/guarantors/{id}/verify` | Bearer | 200 | Verify a guarantor |
 
@@ -269,7 +270,7 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/admin/loan-agreement-templates` | Bearer | 200 | List agreement templates |
-| `POST` | `/api/v1/admin/loan-agreement-templates` | Bearer | 200 | Create an agreement template |
+| `POST` | `/api/v1/admin/loan-agreement-templates` | Bearer | 201 | Create an agreement template |
 | `GET` | `/api/v1/admin/loan-agreement-templates/{id}` | Bearer | 200 | Get an agreement template |
 | `PUT` | `/api/v1/admin/loan-agreement-templates/{id}` | Bearer | 200 | Publish a new template version |
 | `DELETE` | `/api/v1/admin/loan-agreement-templates/{id}` | Bearer | 200 | Delete an unused agreement template |
@@ -286,14 +287,14 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/loan-applications` | Bearer | 200 | List visible loan applications |
-| `POST` | `/api/v1/loan-applications` | Bearer | 200 | Start a loan application draft |
+| `POST` | `/api/v1/loan-applications` | Bearer | 201 | Start a loan application draft |
 | `GET` | `/api/v1/loan-applications/my-applications` | Bearer | 200 | List the signed-in customer's applications |
 | `GET` | `/api/v1/loan-applications/summary` | Bearer | 200 | Customer application dashboard |
 | `GET` | `/api/v1/loan-applications/{id}` | Bearer | 200 | Get a loan application |
 | `PUT` | `/api/v1/loan-applications/{id}` | Bearer | 200 | Update a draft or a returned application |
 | `POST` | `/api/v1/loan-applications/{id}/accept-offer` | Bearer | 200 | Accept an issued offer |
 | `GET` | `/api/v1/loan-applications/{id}/documents` | Bearer | 200 | List current application documents |
-| `POST` | `/api/v1/loan-applications/{id}/documents` | Bearer | 200 | Upload a supporting document |
+| `POST` | `/api/v1/loan-applications/{id}/documents` | Bearer | 201 | Upload a supporting document |
 | `GET` | `/api/v1/loan-applications/{id}/history` | Bearer | 200 | Get application status history and events |
 | `POST` | `/api/v1/loan-applications/{id}/submit` | Bearer | 200 | Submit an application |
 | `POST` | `/api/v1/loan-applications/{id}/withdraw` | Bearer | 200 | Withdraw an application |
@@ -302,7 +303,7 @@ Audience is the channel that may call the route. Customer and staff share a rout
 
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
-| `POST` | `/api/v1/approvals` | Bearer | 200 | Request approval |
+| `POST` | `/api/v1/approvals` | Bearer | 201 | Request approval |
 | `GET` | `/api/v1/approvals/my-queue` | Bearer | 200 | List the caller's approval queue |
 | `GET` | `/api/v1/approvals/{id}` | Bearer | 200 | Get an approval |
 | `POST` | `/api/v1/approvals/{id}/approve` | Bearer | 200 | Approve the current stage |
@@ -317,7 +318,7 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/customers/me/loan-offers` | Bearer | 200 | List my loan offers |
-| `POST` | `/api/v1/loan-applications/{id}/generate-offer` | Bearer | 200 | Generate a loan offer |
+| `POST` | `/api/v1/loan-applications/{id}/generate-offer` | Bearer | 201 | Generate a loan offer |
 | `GET` | `/api/v1/loan-offers/{id}` | Bearer | 200 | Get a loan offer |
 | `POST` | `/api/v1/loan-offers/{id}/accept` | Bearer | 200 | Accept a loan offer |
 | `GET` | `/api/v1/loan-offers/{id}/agreement` | Bearer | 200 | Get a loan agreement |
@@ -330,7 +331,7 @@ Audience is the channel that may call the route. Customer and staff share a rout
 
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
-| `POST` | `/api/v1/admin/loan-products` | Bearer | 200 | Create a draft loan product |
+| `POST` | `/api/v1/admin/loan-products` | Bearer | 201 | Create a draft loan product |
 | `PUT` | `/api/v1/admin/loan-products/{id}` | Bearer | 200 | Update the open draft |
 | `POST` | `/api/v1/admin/loan-products/{id}/activate` | Bearer | 200 | Activate an approved product version |
 | `POST` | `/api/v1/admin/loan-products/{id}/approve` | Bearer | 200 | Approve a submitted product version |
@@ -338,7 +339,7 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | `POST` | `/api/v1/admin/loan-products/{id}/submit` | Bearer | 200 | Submit a draft for approval |
 | `POST` | `/api/v1/admin/loan-products/{id}/suspend` | Bearer | 200 | Suspend an active product |
 | `GET` | `/api/v1/admin/loan-products/{id}/versions` | Bearer | 200 | List product version history |
-| `POST` | `/api/v1/admin/loan-products/{id}/versions` | Bearer | 200 | Open a new product version |
+| `POST` | `/api/v1/admin/loan-products/{id}/versions` | Bearer | 201 | Open a new product version |
 | `GET` | `/api/v1/loan-products` | Bearer | 200 | List loan products |
 | `GET` | `/api/v1/loan-products/{id}` | Bearer | 200 | Get a loan product |
 | `GET` | `/api/v1/loan-products/{id}/calculator-config` | Bearer | 200 | Get calculator configuration |
@@ -357,9 +358,9 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/loan-applications/{applicationId}/collaterals` | Bearer | 200 | List collateral allocated to an application |
-| `POST` | `/api/v1/loan-applications/{applicationId}/collaterals` | Bearer | 200 | Allocate collateral to an application |
+| `POST` | `/api/v1/loan-applications/{applicationId}/collaterals` | Bearer | 201 | Allocate collateral to an application |
 | `GET` | `/api/v1/loan-applications/{applicationId}/guarantors` | Bearer | 200 | List guarantors linked to an application |
-| `POST` | `/api/v1/loan-applications/{applicationId}/guarantors` | Bearer | 200 | Link a guarantor to an application |
+| `POST` | `/api/v1/loan-applications/{applicationId}/guarantors` | Bearer | 201 | Link a guarantor to an application |
 
 ## Notification preferences
 
@@ -397,7 +398,7 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/admin/permissions` | Bearer | 200 | List permissions |
-| `POST` | `/api/v1/admin/permissions` | Bearer | 200 | Create a permission |
+| `POST` | `/api/v1/admin/permissions` | Bearer | 201 | Create a permission |
 | `GET` | `/api/v1/admin/permissions/{id}` | Bearer | 200 | Get a permission |
 | `PUT` | `/api/v1/admin/permissions/{id}` | Bearer | 200 | Update a permission description |
 | `DELETE` | `/api/v1/admin/permissions/{id}` | Bearer | 200 | Delete a custom permission |
@@ -423,7 +424,7 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/admin/roles` | Bearer | 200 | List roles |
-| `POST` | `/api/v1/admin/roles` | Bearer | 200 | Create a role |
+| `POST` | `/api/v1/admin/roles` | Bearer | 201 | Create a role |
 | `GET` | `/api/v1/admin/roles/{id}` | Bearer | 200 | Get a role |
 | `PUT` | `/api/v1/admin/roles/{id}` | Bearer | 200 | Update a role |
 | `DELETE` | `/api/v1/admin/roles/{id}` | Bearer | 200 | Delete a custom role |
@@ -457,20 +458,20 @@ Audience is the channel that may call the route. Customer and staff share a rout
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/admin/system-configurations` | Bearer | 200 | List system configuration. Sensitive values are masked. |
-| `POST` | `/api/v1/admin/system-configurations` | Bearer | 200 | Create or replace a system configuration. Sensitive changes return pending approval. |
+| `POST` | `/api/v1/admin/system-configurations` | Bearer | 200, 202 | Create or replace a system configuration. Sensitive changes return pending approval. |
 | `GET` | `/api/v1/admin/system-configurations/changes` | Bearer | 200 | List configuration change requests |
 | `POST` | `/api/v1/admin/system-configurations/changes/{id}/approve` | Bearer | 200 | Approve a configuration change. The requester cannot approve it. |
 | `POST` | `/api/v1/admin/system-configurations/changes/{id}/reject` | Bearer | 200 | Reject a configuration change |
 | `GET` | `/api/v1/admin/system-configurations/{id}` | Bearer | 200 | Get one system configuration. Sensitive values are masked. |
-| `PUT` | `/api/v1/admin/system-configurations/{id}` | Bearer | 200 | Update a system configuration. The path id selects the current row; the key in the body is the setting being changed. |
-| `DELETE` | `/api/v1/admin/system-configurations/{id}` | Bearer | 200 | Delete a system configuration. Sensitive deletes wait for approval. |
+| `PUT` | `/api/v1/admin/system-configurations/{id}` | Bearer | 200, 202 | Update a system configuration. The path id selects the current row; the key in the body is the setting being changed. |
+| `DELETE` | `/api/v1/admin/system-configurations/{id}` | Bearer | 200, 202 | Delete a system configuration. Sensitive deletes wait for approval. |
 
 ## User administration
 
 | Method | Path | Access | Success | Summary |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/admin/users` | Bearer | 200 | List accounts visible to the caller |
-| `POST` | `/api/v1/admin/users` | Bearer | 200 | Create a staff account |
+| `POST` | `/api/v1/admin/users` | Bearer | 201 | Create a staff account |
 | `GET` | `/api/v1/admin/users/{id}` | Bearer | 200 | Get an account when the caller is allowed to see it |
 | `PUT` | `/api/v1/admin/users/{id}` | Bearer | 200 | Update an account, including activation and deactivation |
 | `DELETE` | `/api/v1/admin/users/{id}` | Bearer | 200 | Disable an account and revoke its sessions |

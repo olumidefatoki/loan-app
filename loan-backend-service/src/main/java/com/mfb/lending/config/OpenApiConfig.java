@@ -1,6 +1,7 @@
 package com.mfb.lending.config;
 
 import com.mfb.lending.common.correlation.CorrelationIds;
+import java.util.Map;
 import java.util.List;
 
 import io.swagger.v3.oas.models.Components;
@@ -10,7 +11,6 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.BooleanSchema;
 import io.swagger.v3.oas.models.media.Content;
-import io.swagger.v3.oas.models.media.DateTimeSchema;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
@@ -27,6 +27,58 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class OpenApiConfig {
+
+    /**
+     * Springdoc records {@code ResponseEntity.status(...)} as 200. These keys match the controller
+     * methods that return 201, or 202 with no 200. Keep them aligned with {@code publish_contract.py}.
+     */
+    static final Map<String, String> REPLACED_SUCCESS = Map.ofEntries(
+            Map.entry("CustomerAuthController.register", "201"),
+            Map.entry("UserAdminController.create", "201"),
+            Map.entry("RoleAdminController.create", "201"),
+            Map.entry("PermissionAdminController.create", "201"),
+            Map.entry("CustomerController.create", "201"),
+            Map.entry("CustomerController.director", "201"),
+            Map.entry("CustomerController.owner", "201"),
+            Map.entry("CustomerController.upload", "201"),
+            Map.entry("LoanProductController.create", "201"),
+            Map.entry("LoanProductController.openVersion", "201"),
+            Map.entry("LoanApplicationController.create", "201"),
+            Map.entry("LoanApplicationController.upload", "201"),
+            Map.entry("CreditAssessmentController.create", "201"),
+            Map.entry("CreditAssessmentController.comment", "201"),
+            Map.entry("CreditScoringAdminController.createModel", "201"),
+            Map.entry("CreditScoringAdminController.addVersion", "201"),
+            Map.entry("CreditScoringAdminController.createRule", "201"),
+            Map.entry("CollateralController.create", "201"),
+            Map.entry("CollateralController.upload", "201"),
+            Map.entry("CollateralController.valuate", "201"),
+            Map.entry("GuarantorController.create", "201"),
+            Map.entry("GuarantorController.upload", "201"),
+            Map.entry("LoanSecurityController.allocate", "201"),
+            Map.entry("LoanSecurityController.link", "201"),
+            Map.entry("ApprovalController.create", "201"),
+            Map.entry("ApprovalMatrixAdminController.create", "201"),
+            Map.entry("ApprovalMatrixAdminController.grant", "201"),
+            Map.entry("LoanOfferController.generate", "201"),
+            Map.entry("AgreementTemplateAdminController.create", "201"),
+            Map.entry("CoreBankingAdminController.disburse", "202"),
+            Map.entry("CoreBankingAdminController.repay", "202"));
+
+    /**
+     * These methods return 200 when the work is finished and 202 when it is still pending.
+     */
+    static final Map<String, String> ADDITIONAL_SUCCESS = Map.of(
+            "SystemConfigurationAdminController.create",
+            "Accepted. A sensitive change is waiting for a second administrator.",
+            "SystemConfigurationAdminController.update",
+            "Accepted. A sensitive change is waiting for a second administrator.",
+            "SystemConfigurationAdminController.delete",
+            "Accepted. A sensitive delete is waiting for a second administrator.",
+            "FeatureFlagAdminController.save",
+            "Accepted. A sensitive flag change is waiting for a second administrator.",
+            "ReportExportController.create",
+            "Accepted. The extract is still being generated.");
 
     @Bean
     public OpenAPI lendingPlatformOpenApi() {
@@ -83,14 +135,27 @@ public class OpenApiConfig {
 
     @Bean
     public GroupedOpenApi platformV1Api(
+            OperationCustomizer successStatusCustomizer,
             OperationCustomizer correlationIdHeaderCustomizer,
             OperationCustomizer errorEnvelopeCustomizer) {
         return GroupedOpenApi.builder()
                 .group("v1")
                 .pathsToMatch("/api/v1/**")
+                .addOperationCustomizer(successStatusCustomizer)
                 .addOperationCustomizer(correlationIdHeaderCustomizer)
                 .addOperationCustomizer(errorEnvelopeCustomizer)
                 .build();
+    }
+
+    @Bean
+    public OperationCustomizer successStatusCustomizer() {
+        return (operation, handlerMethod) -> {
+            ApiResponses responses = operation.getResponses() == null ? new ApiResponses() : operation.getResponses();
+            String key = handlerMethod.getBeanType().getSimpleName() + "." + handlerMethod.getMethod().getName();
+            documentSuccess(responses, key);
+            operation.setResponses(responses);
+            return operation;
+        };
     }
 
     @Bean
@@ -117,10 +182,10 @@ public class OpenApiConfig {
         return (operation, handlerMethod) -> {
             ApiResponses responses = operation.getResponses() == null ? new ApiResponses() : operation.getResponses();
             addError(responses, error, "400", "The request is invalid. code is VALIDATION_ERROR, BAD_REQUEST, DOCUMENT_REJECTED, or MALWARE_DETECTED.");
-            addError(responses, error, "401", "Authentication failed. code is UNAUTHORIZED, TOKEN_EXPIRED, INVALID_CREDENTIALS, OTP_INVALID, OTP_EXPIRED, OTP_REUSED, or MFA_INVALID.");
+            addError(responses, error, "401", "Authentication failed. code is UNAUTHORIZED, TOKEN_EXPIRED, INVALID_CREDENTIALS, OTP_INVALID, OTP_EXPIRED, OTP_REUSED, MFA_INVALID, TOKEN_REVOKED, or TOKEN_REUSE.");
             addError(responses, error, "403", "The caller is authenticated but not allowed. code is FORBIDDEN, ACCOUNT_DISABLED, ACCOUNT_NOT_VERIFIED, PASSWORD_EXPIRED, or MFA_ENROLLMENT_REQUIRED.");
             addError(responses, error, "404", "The resource does not exist or is hidden from this caller. code is RESOURCE_NOT_FOUND.");
-            addError(responses, error, "409", "The resource state conflicts. code is CONFLICT, DUPLICATE_CUSTOMER, COMPLIANCE_HOLD, TOKEN_REVOKED, or TOKEN_REUSE.");
+            addError(responses, error, "409", "The resource state conflicts. code is CONFLICT, DUPLICATE_CUSTOMER, or COMPLIANCE_HOLD.");
             addError(responses, error, "423", "The account is temporarily locked. code is ACCOUNT_LOCKED.");
             addError(responses, error, "429", "The caller exceeded the attempt limit. code is RATE_LIMITED.");
             addError(responses, error, "500", "The request could not be completed. code is INTERNAL_ERROR or DATABASE_ERROR.");
@@ -128,6 +193,25 @@ public class OpenApiConfig {
             operation.setResponses(responses);
             return operation;
         };
+    }
+
+    static void documentSuccess(ApiResponses responses, String handlerKey) {
+        String replacement = REPLACED_SUCCESS.get(handlerKey);
+        if (replacement != null) {
+            ApiResponse ok = responses.get("200");
+            if (ok != null && !responses.containsKey(replacement)) {
+                ok.setDescription("201".equals(replacement)
+                        ? "Created"
+                        : "Accepted. The instruction is recorded and is not a completed posting.");
+                responses.remove("200");
+                responses.addApiResponse(replacement, ok);
+            }
+        }
+        String accepted = ADDITIONAL_SUCCESS.get(handlerKey);
+        if (accepted != null && responses.containsKey("200") && !responses.containsKey("202")) {
+            ApiResponse ok = responses.get("200");
+            responses.addApiResponse("202", new ApiResponse().description(accepted).content(ok.getContent()));
+        }
     }
 
     private static void addError(ApiResponses responses, Content error, String status, String description) {
@@ -138,17 +222,14 @@ public class OpenApiConfig {
     }
 
     private static Schema<?> apiErrorSchema() {
-        Schema<?> violation = new ObjectSchema()
-                .addProperty("field", new StringSchema())
-                .addProperty("message", new StringSchema());
         return new ObjectSchema()
                 .description("Error envelope. Success responses use a different shape: success, code, message, data, correlationId, and timestamp.")
                 .addProperty("success", new BooleanSchema().example(false))
                 .addProperty("code", new StringSchema().example("VALIDATION_ERROR"))
                 .addProperty("message", new StringSchema().example("Request validation failed"))
-                .addProperty("errors", new ArraySchema().items(violation))
+                .addProperty("errors", new ArraySchema().items(new Schema<>().$ref("#/components/schemas/FieldViolation")))
                 .addProperty("correlationId", new StringSchema().example("4f3c2a10-6b1e-4d2a-9c11-0a9b8c7d6e5f"))
-                .addProperty("timestamp", new DateTimeSchema().example("2026-11-24T13:00:00Z"))
+                .addProperty("timestamp", new StringSchema().format("date-time").example("2026-11-24T13:00:00Z"))
                 .addProperty("path", new StringSchema().example("/api/v1/auth/login"))
                 .required(List.of("success", "code", "message", "errors", "correlationId", "timestamp", "path"));
     }

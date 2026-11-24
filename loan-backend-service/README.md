@@ -56,6 +56,8 @@ Other actuator endpoints are not exposed. A request without a valid bearer token
 
 Send `X-Correlation-Id` on a request to keep a trace across the API, outbound HTTP clients, and RabbitMQ messages. Unsafe values are replaced with a UUID. The response always returns the id that was used.
 
+The React and Flutter contract is `docs/api/openapi.json`, exported from the `v1` OpenAPI group. Import that file into Postman or generate a typed client. Creates return 201. Work that is still pending returns 202. `TOKEN_REUSE` and `TOKEN_REVOKED` return 401. The catalogues, examples, and the gaps those clients still have to handle are in `docs/api`. `docs/api/implementation-notes.md` records the contract review.
+
 When `OPS_PASSWORD` is set, HTTP Basic with `OPS_USERNAME` (default `ops`) can read full health details. Leave the password unset on a developer machine if you do not need those details.
 
 RabbitMQ management is at `http://localhost:15672` after Compose starts.

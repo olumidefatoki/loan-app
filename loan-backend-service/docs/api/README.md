@@ -2,7 +2,7 @@
 
 This directory is the client contract for the React web application and the Flutter mobile application. Both clients use the same paths, JSON, and bearer tokens. There is no separate mobile API.
 
-The specification was exported from the running service at `GET /v3/api-docs/v1`, then annotated with the error envelope, create and accept status codes, and file-download media types that the controllers already return. Request and response schemas were not redesigned.
+The specification was exported from the running service at `GET /v3/api-docs/v1`, then annotated with the error envelope, the success status the controller returns (`201` for creates, `202` for accepted work), and file-download media types. Request and response schemas were not redesigned. `TOKEN_REUSE` and `TOKEN_REVOKED` are HTTP 401. Review notes are in [implementation-notes.md](implementation-notes.md).
 
 | Document | Use |
 | --- | --- |

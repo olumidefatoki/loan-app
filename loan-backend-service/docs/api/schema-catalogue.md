@@ -191,7 +191,7 @@ Error envelope. Success responses use a different shape: success, code, message,
 | `success` | boolean | yes |
 | `code` | string | yes |
 | `message` | string | yes |
-| `errors` | array of object | yes |
+| `errors` | array of `FieldViolation` | yes |
 | `correlationId` | string | yes |
 | `timestamp` | string (date-time) | yes |
 | `path` | string | yes |
@@ -2981,6 +2981,13 @@ Eligibility condition evaluated before a loan is offered.
 | `enabled` | boolean | no |
 | `description` | string | no |
 | `sensitive` | boolean | no |
+
+### `FieldViolation`
+
+| Property | Type | Required |
+| --- | --- | --- |
+| `field` | string | yes |
+| `message` | string | yes |
 
 ### `FeeRequest`
 

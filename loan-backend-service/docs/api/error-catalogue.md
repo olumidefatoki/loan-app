@@ -42,8 +42,8 @@ Every unsuccessful JSON response uses `ApiError`:
 | `CONFLICT` | 409 | The current state does not allow the action, including a duplicate key. |
 | `DUPLICATE_CUSTOMER` | 409 | The user is already linked to a customer. |
 | `COMPLIANCE_HOLD` | 409 | A blacklist or open compliance hold blocks the action. |
-| `TOKEN_REVOKED` | 409 | The refresh token or session was revoked. |
-| `TOKEN_REUSE` | 409 | A rotated refresh token was presented again. The session family is revoked. |
+| `TOKEN_REVOKED` | 401 | The refresh token or session was revoked, including a refresh token sent to the wrong principal endpoint. |
+| `TOKEN_REUSE` | 401 | A rotated refresh token was presented again. The session family is revoked. |
 | `RATE_LIMITED` | 429 | The attempt window is exhausted. |
 | `SERVICE_UNAVAILABLE` | 503 | A dependency needed to enforce the limit or complete the call is unavailable. |
 | `DATABASE_ERROR` | 500 | The database rejected the request. The client message is generic. |

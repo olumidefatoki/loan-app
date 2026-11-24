@@ -16,6 +16,18 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "target" / "openapi" / "lending-v1.json"
 OUT = Path(__file__).resolve().parent
 SPEC_PATH = OUT / "openapi.json"
+JAVA = ROOT / "src" / "main" / "java"
+CONTRACT_NOTE = (
+    "\n\nThis file is the importable contract for Postman and typed clients. "
+    "It is exported from the springdoc v1 group and then annotated with the error envelope, "
+    "a base URL variable, the controller success status, and representative examples. "
+    "Monetary fields remain JSON numbers, which is the implemented Jackson contract."
+)
+AUTH_401 = (
+    "Authentication failed. code is UNAUTHORIZED, TOKEN_EXPIRED, INVALID_CREDENTIALS, "
+    "OTP_INVALID, OTP_EXPIRED, OTP_REUSED, MFA_INVALID, TOKEN_REVOKED, or TOKEN_REUSE."
+)
+CONFLICT_409 = "The resource state conflicts. code is CONFLICT, DUPLICATE_CUSTOMER, or COMPLIANCE_HOLD."
 
 DOWNLOADS = {
     "/api/v1/customers/{id}/documents/{documentId}",
@@ -23,6 +35,7 @@ DOWNLOADS = {
     "/api/v1/guarantors/{id}/documents/{documentId}",
     "/api/v1/reports/exports/{id}/download",
 }
+AGREEMENT_PDF = "/api/v1/loan-offers/{id}/agreement/document"
 
 MONEY_HINTS = (
     "amount",
@@ -50,13 +63,14 @@ MONEY_HINTS = (
 
 
 def main() -> None:
-    spec = json.loads(SOURCE.read_text())
+    source = SOURCE if SOURCE.exists() else SPEC_PATH
+    spec = json.loads(source.read_text())
     prepare(spec)
     SPEC_PATH.write_text(json.dumps(spec, indent=2) + "\n")
     write_endpoints(spec)
     write_schemas(spec)
     write_errors()
-    print(f"wrote {SPEC_PATH} operations={count_operations(spec)} schemas={len(spec['components']['schemas'])}")
+    print(f"wrote {SPEC_PATH} from {source.name} operations={count_operations(spec)} schemas={len(spec['components']['schemas'])}")
 
 
 def prepare(spec: dict) -> None:
@@ -68,21 +82,21 @@ def prepare(spec: dict) -> None:
         }
     ]
     info = spec.setdefault("info", {})
-    info["description"] = (
-        (info.get("description") or "")
-        + "\n\nThis file is the importable contract for Postman and typed clients. "
-        + "It is exported from the springdoc v1 group and then annotated with the error envelope, "
-        + "a base URL variable, and representative examples. Monetary fields remain JSON numbers, "
-        + "which is the implemented Jackson contract."
-    )
+    description = info.get("description") or ""
+    if "importable contract for Postman" not in description:
+        info["description"] = description + CONTRACT_NOTE
     for path, item in spec["paths"].items():
         for method, operation in list(item.items()):
             if method not in {"get", "post", "put", "patch", "delete"}:
                 continue
             alias_json(operation)
+            fix_error_descriptions(operation)
             if method == "get" and path in DOWNLOADS:
-                mark_binary(operation)
+                mark_binary(operation, "application/octet-stream")
+            if method == "get" and path == AGREEMENT_PDF:
+                mark_binary(operation, "application/pdf")
     add_examples(spec)
+    apply_controller_statuses(spec)
 
 
 def alias_json(operation: dict) -> None:
@@ -97,19 +111,96 @@ def alias_json(operation: dict) -> None:
         content["application/json"] = json.loads(json.dumps(star))
 
 
-def mark_binary(operation: dict) -> None:
+def mark_binary(operation: dict, media_type: str) -> None:
     response = (operation.get("responses") or {}).get("200")
     if not response:
         return
+    if media_type == "application/pdf":
+        description = "Raw PDF bytes, not a base64 JSON string. A failed download is ApiError JSON."
+    else:
+        description = (
+            "Raw file bytes, not a base64 JSON string. The response Content-Type is the stored "
+            "file type. Uploads are PDF, JPEG, or PNG. Report exports are CSV, Excel, or PDF."
+        )
     response["content"] = {
-        "application/octet-stream": {
+        media_type: {
             "schema": {"type": "string", "format": "binary"},
-            "description": (
-                "Raw file bytes, not a base64 JSON string. The response Content-Type is the stored "
-                "file type. Uploads are PDF, JPEG, or PNG. Report exports are CSV, Excel, or PDF."
-            ),
+            "description": description,
         }
     }
+
+
+def fix_error_descriptions(operation: dict) -> None:
+    responses = operation.get("responses") or {}
+    unauthorized = responses.get("401")
+    if unauthorized is not None:
+        unauthorized["description"] = AUTH_401
+    conflict = responses.get("409")
+    if conflict is not None:
+        conflict["description"] = CONFLICT_409
+
+
+def apply_controller_statuses(spec: dict) -> None:
+    """Springdoc documents ResponseEntity.status as 200. Copy the controller's real status."""
+    for method, path, code, keep_ok in controller_statuses():
+        operation = spec["paths"].get(path, {}).get(method.lower())
+        if not operation:
+            raise SystemExit(f"controller route missing from spec: {method} {path}")
+        responses = operation.setdefault("responses", {})
+        if keep_ok:
+            if "200" in responses and "202" not in responses:
+                accepted = json.loads(json.dumps(responses["200"]))
+                accepted["description"] = "Accepted. The work is recorded and still pending."
+                responses["202"] = accepted
+            continue
+        if code in responses or "200" not in responses:
+            continue
+        moved = responses.pop("200")
+        moved["description"] = "Created" if code == "201" else "Accepted. The instruction is recorded and is not a completed posting."
+        responses[code] = moved
+
+
+def controller_statuses() -> list[tuple[str, str, str, bool]]:
+    """Return method, path, status, and whether 200 is also returned."""
+    import re
+
+    found = []
+    for file in JAVA.rglob("*Controller*.java"):
+        parts = re.split(r"(?=@RestController)", file.read_text())
+        for part in parts:
+            if "class " not in part:
+                continue
+            base_match = re.search(r"@RequestMapping\(([^)]*)\)", part)
+            base = ""
+            if base_match:
+                quoted = re.search(r'"([^"]*)"', base_match.group(1))
+                base = quoted.group(1) if quoted else ""
+            for mapping in re.finditer(r"@(Get|Post|Put|Patch|Delete)Mapping(\((.*?)\))?", part, re.S):
+                start = mapping.start()
+                nxt = re.search(r"\n    @(Get|Post|Put|Patch|Delete)Mapping", part[mapping.end():])
+                end = mapping.end() + (nxt.start() if nxt else len(part) - mapping.end())
+                body = part[start:end]
+                created = "HttpStatus.CREATED" in body
+                accepted = "HttpStatus.ACCEPTED" in body
+                if not created and not accepted:
+                    continue
+                arg = mapping.group(3) or ""
+                quoted = re.search(r'"([^"]*)"', arg)
+                sub = quoted.group(1) if quoted else ""
+                if sub.startswith("/api/"):
+                    path = sub
+                elif sub:
+                    path = base.rstrip("/") + "/" + sub.lstrip("/")
+                else:
+                    path = base
+                ok = "HttpStatus.OK" in body
+                if created:
+                    found.append((mapping.group(1).upper(), path, "201", False))
+                elif accepted and ok:
+                    found.append((mapping.group(1).upper(), path, "202", True))
+                elif accepted:
+                    found.append((mapping.group(1).upper(), path, "202", False))
+    return found
 
 
 def add_examples(spec: dict) -> None:
@@ -250,6 +341,7 @@ def write_endpoints(spec: dict) -> None:
         "Source: `docs/api/openapi.json`, exported from the running springdoc group `v1`.",
         f"{count_operations(spec)} operations on {len(spec['paths'])} paths.",
         "Every operation accepts optional `X-Correlation-Id` and documents the error envelope.",
+        "Create operations are HTTP 201. Accepted operations are HTTP 202. Springdoc records both as 200 until this script reads the controller.",
         "Audience is the channel that may call the route. Customer and staff share a route when the service authorises both.",
         "",
     ]
@@ -386,8 +478,8 @@ Every unsuccessful JSON response uses `ApiError`:
 | `CONFLICT` | 409 | The current state does not allow the action, including a duplicate key. |
 | `DUPLICATE_CUSTOMER` | 409 | The user is already linked to a customer. |
 | `COMPLIANCE_HOLD` | 409 | A blacklist or open compliance hold blocks the action. |
-| `TOKEN_REVOKED` | 409 | The refresh token or session was revoked. |
-| `TOKEN_REUSE` | 409 | A rotated refresh token was presented again. The session family is revoked. |
+| `TOKEN_REVOKED` | 401 | The refresh token or session was revoked, including a refresh token sent to the wrong principal endpoint. |
+| `TOKEN_REUSE` | 401 | A rotated refresh token was presented again. The session family is revoked. |
 | `RATE_LIMITED` | 429 | The attempt window is exhausted. |
 | `SERVICE_UNAVAILABLE` | 503 | A dependency needed to enforce the limit or complete the call is unavailable. |
 | `DATABASE_ERROR` | 500 | The database rejected the request. The client message is generic. |

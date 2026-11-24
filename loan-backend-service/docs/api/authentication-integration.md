@@ -69,7 +69,7 @@ POST /api/v1/auth/refresh-token
 }
 ```
 
-The response replaces both tokens. Discard the previous refresh token. Presenting a rotated refresh token again returns `TOKEN_REUSE` and revokes that session family. A revoked token returns `TOKEN_REVOKED`.
+The response replaces both tokens. Discard the previous refresh token. Presenting a rotated refresh token again returns `401 TOKEN_REUSE` and revokes that session family. A revoked token, including a token sent to the other principal's refresh URL, returns `401 TOKEN_REVOKED`.
 
 Refresh when the access token is expired or about to expire. The refresh routes are public, so an expired access token does not block them. Serialize refreshes so two tabs or two isolates do not rotate the same token twice.
 
