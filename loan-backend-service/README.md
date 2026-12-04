@@ -145,7 +145,7 @@ BVN, NIN, TIN, and account numbers are AES-GCM ciphertext. Duplicate detection u
 
 Loan, repayment, and other domain tables are left for their own epics.
 
-`V10__create_core_banking_tables.sql` adds the core banking instruction log: requests, responses, transactions, transaction events, webhook receipts, reconciliation batches, reconciliation items, and integration errors. It reuses `integration_outbox` and `integration_inbox`. The default provider is `mock`. `CORE_BANKING_PROVIDER=http` is inert until `CORE_BANKING_BASE_URL`, an authentication method, and operation paths are supplied. Those paths are not a guessed core banking contract. Do not point a developer machine at a production core.
+`V10__create_core_banking_tables.sql` adds the core banking instruction log: requests, responses, transactions, transaction events, webhook receipts, reconciliation batches, reconciliation items, and integration errors. It reuses `integration_outbox` and `integration_inbox`. The default provider is `mock`. `CORE_BANKING_PROVIDER=http` is inert until `CORE_BANKING_BASE_URL`, an authentication method, and operation paths are supplied. Those paths are not a guessed core banking contract. `CORE_BANKING_PROVIDER=fineract` calls Apache Fineract at `CORE_BANKING_BASE_URL` (for this workspace, `https://localhost:8443/fineract-provider/api/v1`) with basic authentication and the `Fineract-Platform-TenantId` header. Loan product 1, office 1, and payment type 1 are the local tenant defaults. Do not point a developer machine at a production core.
 
 ## Pipeline
 

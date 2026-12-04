@@ -23,7 +23,7 @@ public class CoreBankingHealthService {
         int deadLetters = store.countDeadLetters();
         String position = circuit.position();
         String status = "OPEN".equals(position) || unknown > 0 || deadLetters > 0 ? "DEGRADED" : "UP";
-        return new Health(properties.getProvider(), status, position, properties.http(), pending, unknown, reconciliation, deadLetters);
+        return new Health(properties.getProvider(), status, position, properties.remote(), pending, unknown, reconciliation, deadLetters);
     }
 
     public record Health(

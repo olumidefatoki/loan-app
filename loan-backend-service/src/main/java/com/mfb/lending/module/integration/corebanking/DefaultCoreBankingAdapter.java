@@ -125,6 +125,7 @@ public class DefaultCoreBankingAdapter implements CoreBankingAdapter {
     public AdapterResult<PostingView> notifyReversal(ReversalCommand command) {
         Map<String, Object> attributes = new LinkedHashMap<>();
         attributes.put("originalReference", command.originalReference());
+        attributes.put("originalProviderReference", command.originalProviderReference());
         attributes.put("amount", command.amount().toPlainString());
         attributes.put("currencyCode", command.currencyCode());
         return call(CoreOperation.REVERSAL, command.idempotencyKey(), command.transactionReference(), command.correlationId(), attributes, mapper::posting);
@@ -238,6 +239,7 @@ public class DefaultCoreBankingAdapter implements CoreBankingAdapter {
         Map<String, Object> attributes = new LinkedHashMap<>();
         attributes.put("transactionReference", query.transactionReference());
         attributes.put("providerReference", query.providerReference());
+        attributes.put("loanAccountReference", query.loanAccountReference());
         return attributes;
     }
 }

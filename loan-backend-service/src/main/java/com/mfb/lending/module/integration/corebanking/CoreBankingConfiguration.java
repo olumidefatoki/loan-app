@@ -24,6 +24,12 @@ public class CoreBankingConfiguration {
     }
 
     @Bean
+    @ConditionalOnProperty(prefix = "app.core-banking", name = "provider", havingValue = "fineract")
+    FineractCoreBankingClient fineractCoreBankingClient(CoreBankingProperties properties, com.fasterxml.jackson.databind.ObjectMapper objectMapper) {
+        return new FineractCoreBankingClient(properties, objectMapper);
+    }
+
+    @Bean
     @ConditionalOnProperty(prefix = "app.core-banking", name = "provider", havingValue = "mock", matchIfMissing = true)
     MockCoreBankingClient mockCoreBankingClient(MockScenarioRegistry registry) {
         return new MockCoreBankingClient(registry);

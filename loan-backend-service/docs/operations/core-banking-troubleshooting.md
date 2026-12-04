@@ -12,7 +12,7 @@ The webhook requires the shared HMAC secret, a timestamp inside the replay windo
 
 ## Provider not configured
 
-`CORE_BANKING_PROVIDER=http` without a base URL, authentication method, or path fails startup in production. The mock provider is available for local and test only. Credit bureau, BVN, and NIN adapters do not call a vendor until a contract is configured. Their current adapters return a local result and do not open a network connection.
+`CORE_BANKING_PROVIDER=http` without a base URL, authentication method, or path fails startup in production. `CORE_BANKING_PROVIDER=fineract` requires the Fineract base URL, basic authentication, and tenant. The local server is `https://localhost:8443/fineract-provider/api/v1`, tenant `default`, office 1, loan product 1, and payment type 1. Its development certificate is pinned with `CORE_BANKING_TRUST_CERTIFICATE=classpath:fineract/localhost.crt`. A 401 means the `mifos` password in `CORE_BANKING_CLIENT_SECRET` is not the password for that tenant. The mock provider is available for local and test only. Credit bureau, BVN, and NIN adapters do not call a vendor until a contract is configured. Their current adapters return a local result and do not open a network connection.
 
 ## What to collect
 

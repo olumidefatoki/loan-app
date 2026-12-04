@@ -168,6 +168,16 @@ app:
     webhook:
       secret: ${CORE_BANKING_WEBHOOK_SECRET:}
       replay-window: ${CORE_BANKING_WEBHOOK_REPLAY_WINDOW:5m}
+    tenant: ${CORE_BANKING_TENANT:default}
+    trust-certificate: ${CORE_BANKING_TRUST_CERTIFICATE:}
+    fineract:
+      office-id: ${CORE_BANKING_OFFICE_ID:1}
+      loan-product-id: ${CORE_BANKING_LOAN_PRODUCT_ID:1}
+      payment-type-id: ${CORE_BANKING_PAYMENT_TYPE_ID:1}
+      legal-form-id: ${CORE_BANKING_LEGAL_FORM_ID:1}
+      locale: ${CORE_BANKING_LOCALE:en}
+      date-format: ${CORE_BANKING_DATE_FORMAT:yyyy-MM-dd}
+      zone: ${CORE_BANKING_FINERACT_ZONE:Africa/Lagos}
     paths: {}
   collections:
     zone: Africa/Lagos

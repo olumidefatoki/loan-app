@@ -43,8 +43,8 @@ public class ProductionGuard implements InitializingBean {
     @Override
     public void afterPropertiesSet() {
         coreBanking.validate();
-        if (!coreBanking.http()) {
-            throw new IllegalStateException("Production requires app.core-banking.provider=http");
+        if (!coreBanking.remote()) {
+            throw new IllegalStateException("Production requires app.core-banking.provider=http or fineract");
         }
         requireSecret(coreBanking.getWebhook().getSecret(), "Production core banking webhook secret");
         requireSecret(security.getOpsPassword(), "Production ops password");

@@ -210,6 +210,9 @@ class PlatformFoundationIT {
         ResponseEntity<String> swaggerUi = rest.getForEntity("/swagger-ui/index.html", String.class);
         assertThat(swaggerUi.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(swaggerUi.getBody()).contains("swagger");
+        assertThat(swaggerUi.getHeaders().getFirst("Content-Security-Policy")).contains("script-src 'self'");
+        assertThat(apiDocs.getHeaders().getFirst("Content-Security-Policy")).contains("default-src 'none'");
+        assertThat(apiDocs.getHeaders().getFirst("Content-Security-Policy")).doesNotContain("script-src");
 
         ResponseEntity<String> health = rest.getForEntity("/actuator/health", String.class);
         assertThat(health.getStatusCode()).isEqualTo(HttpStatus.OK);

@@ -78,13 +78,14 @@ public interface CoreBankingAdapter {
     ) {
     }
 
-    record StatusQuery(String transactionReference, String providerReference, String correlationId) {
+    record StatusQuery(String transactionReference, String providerReference, String loanAccountReference, String correlationId) {
     }
 
     record ReversalCommand(
             String transactionReference,
             String idempotencyKey,
             String originalReference,
+            String originalProviderReference,
             BigDecimal amount,
             String currencyCode,
             String correlationId

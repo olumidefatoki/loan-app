@@ -79,6 +79,7 @@ public class CorePostingEngine {
                     reversal.reference(),
                     reversal.idempotencyKey(),
                     original.reference(),
+                    original.providerReference(),
                     reversal.amount(),
                     reversal.currencyCode(),
                     reversal.correlationId()));
@@ -464,7 +465,11 @@ public class CorePostingEngine {
     }
 
     private CoreBankingAdapter.StatusQuery statusQuery(CoreTransaction transaction) {
-        return new CoreBankingAdapter.StatusQuery(transaction.reference(), transaction.providerReference(), transaction.correlationId());
+        return new CoreBankingAdapter.StatusQuery(
+                transaction.reference(),
+                transaction.providerReference(),
+                transaction.loanAccountReference(),
+                transaction.correlationId());
     }
 
     private static TransactionPatch patch(

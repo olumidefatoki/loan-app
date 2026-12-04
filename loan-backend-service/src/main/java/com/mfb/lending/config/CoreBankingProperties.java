@@ -1,6 +1,9 @@
 package com.mfb.lending.config;
 
+import java.time.DateTimeException;
 import java.time.Duration;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -25,12 +28,15 @@ public class CoreBankingProperties {
     private final Retry retry = new Retry();
     private final CircuitBreaker circuitBreaker = new CircuitBreaker();
     private final Webhook webhook = new Webhook();
+    private String tenant = "default";
+    private String trustCertificate = "";
+    private final Fineract fineract = new Fineract();
     private Map<String, String> paths = new LinkedHashMap<>();
 
     public void validate() {
         String selected = provider == null ? "" : provider.trim().toLowerCase(Locale.ROOT);
-        if (!selected.equals("mock") && !selected.equals("http")) {
-            throw new IllegalStateException("app.core-banking.provider must be mock or http");
+        if (!selected.equals("mock") && !selected.equals("http") && !selected.equals("fineract")) {
+            throw new IllegalStateException("app.core-banking.provider must be mock, http, or fineract");
         }
         provider = selected;
         if (allowInsecureTls) {
@@ -51,10 +57,21 @@ public class CoreBankingProperties {
         if (http()) {
             validateHttp();
         }
+        if (fineract()) {
+            validateFineract();
+        }
     }
 
     public boolean http() {
         return "http".equals(provider);
+    }
+
+    public boolean fineract() {
+        return "fineract".equals(provider);
+    }
+
+    public boolean remote() {
+        return http() || fineract();
     }
 
     public String path(String operation) {
@@ -100,6 +117,33 @@ public class CoreBankingProperties {
         if (method.equals("BASIC") && (clientId == null || clientId.isBlank() || clientSecret == null || clientSecret.isBlank())) {
             throw new IllegalStateException("Basic authentication requires app.core-banking.client-id and client-secret");
         }
+    }
+
+    private void validateFineract() {
+        if (baseUrl == null || baseUrl.isBlank()) {
+            throw new IllegalStateException("app.core-banking.base-url is required when the Fineract provider is selected");
+        }
+        try {
+            baseUrl = OutboundEndpoint.requireBaseUrl(baseUrl);
+        } catch (IllegalStateException ex) {
+            throw new IllegalStateException("app.core-banking.base-url is not an allowed URL", ex);
+        }
+        String method = authenticationMethod == null ? "" : authenticationMethod.trim().toUpperCase(Locale.ROOT);
+        if (!method.equals("BASIC")) {
+            throw new IllegalStateException("Fineract requires app.core-banking.authentication-method=BASIC");
+        }
+        authenticationMethod = method;
+        if (clientId == null || clientId.isBlank() || clientSecret == null || clientSecret.isBlank()) {
+            throw new IllegalStateException("Fineract requires app.core-banking.client-id and client-secret");
+        }
+        if (tenant == null || tenant.isBlank() || tenant.length() > 64 || tenant.contains("/") || tenant.contains("\\")) {
+            throw new IllegalStateException("app.core-banking.tenant is required");
+        }
+        tenant = tenant.trim();
+        if (trustCertificate != null && trustCertificate.contains("://") && !trustCertificate.startsWith("classpath:")) {
+            throw new IllegalStateException("app.core-banking.trust-certificate must be a file or classpath resource");
+        }
+        fineract.validate();
     }
 
     public String getProvider() {
@@ -202,6 +246,26 @@ public class CoreBankingProperties {
         return webhook;
     }
 
+    public String getTenant() {
+        return tenant;
+    }
+
+    public void setTenant(String tenant) {
+        this.tenant = tenant;
+    }
+
+    public String getTrustCertificate() {
+        return trustCertificate;
+    }
+
+    public void setTrustCertificate(String trustCertificate) {
+        this.trustCertificate = trustCertificate == null ? "" : trustCertificate;
+    }
+
+    public Fineract getFineract() {
+        return fineract;
+    }
+
     public Map<String, String> getPaths() {
         return paths;
     }
@@ -291,6 +355,97 @@ public class CoreBankingProperties {
 
         public void setOpenDuration(Duration openDuration) {
             this.openDuration = openDuration;
+        }
+    }
+
+    public static final class Fineract {
+        private long officeId = 1;
+        private long loanProductId = 1;
+        private long paymentTypeId = 1;
+        private int legalFormId = 1;
+        private String locale = "en";
+        private String dateFormat = "yyyy-MM-dd";
+        private String zone = "Africa/Lagos";
+
+        void validate() {
+            if (officeId < 1 || loanProductId < 1 || paymentTypeId < 1) {
+                throw new IllegalStateException("Fineract office, loan product, and payment type ids must be positive");
+            }
+            if (legalFormId != 1 && legalFormId != 2) {
+                throw new IllegalStateException("Fineract legal form must be 1 for a person or 2 for an entity");
+            }
+            if (locale == null || locale.isBlank()) {
+                throw new IllegalStateException("app.core-banking.fineract.locale is required");
+            }
+            if (dateFormat == null || dateFormat.isBlank()) {
+                throw new IllegalStateException("app.core-banking.fineract.date-format is required");
+            }
+            try {
+                DateTimeFormatter.ofPattern(dateFormat, Locale.ENGLISH);
+            } catch (IllegalArgumentException ex) {
+                throw new IllegalStateException("app.core-banking.fineract.date-format is not a date pattern", ex);
+            }
+            try {
+                ZoneId.of(zone);
+            } catch (DateTimeException ex) {
+                throw new IllegalStateException("app.core-banking.fineract.zone is not a time zone", ex);
+            }
+        }
+
+        public long getOfficeId() {
+            return officeId;
+        }
+
+        public void setOfficeId(long officeId) {
+            this.officeId = officeId;
+        }
+
+        public long getLoanProductId() {
+            return loanProductId;
+        }
+
+        public void setLoanProductId(long loanProductId) {
+            this.loanProductId = loanProductId;
+        }
+
+        public long getPaymentTypeId() {
+            return paymentTypeId;
+        }
+
+        public void setPaymentTypeId(long paymentTypeId) {
+            this.paymentTypeId = paymentTypeId;
+        }
+
+        public int getLegalFormId() {
+            return legalFormId;
+        }
+
+        public void setLegalFormId(int legalFormId) {
+            this.legalFormId = legalFormId;
+        }
+
+        public String getLocale() {
+            return locale;
+        }
+
+        public void setLocale(String locale) {
+            this.locale = locale;
+        }
+
+        public String getDateFormat() {
+            return dateFormat;
+        }
+
+        public void setDateFormat(String dateFormat) {
+            this.dateFormat = dateFormat;
+        }
+
+        public String getZone() {
+            return zone;
+        }
+
+        public void setZone(String zone) {
+            this.zone = zone;
         }
     }
 
