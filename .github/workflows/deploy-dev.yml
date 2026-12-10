@@ -1,0 +1,133 @@
+name: deploy-dev
+
+on:
+  push:
+    branches:
+      - dev
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/olumidefatoki/loan-backend-service
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: loan-backend-service
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: loan-backend-service/pom.xml
+
+      - name: Unit and integration tests
+        run: mvn -B verify -Pci
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: loan-backend-service
+          push: true
+          provenance: false
+          sbom: false
+          tags: |
+            ${{ env.IMAGE }}:dev
+            ${{ env.IMAGE }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/olumidefatoki/loan-app
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Copy Compose file and start the stack
+        env:
+          CONTABO_HOST: ${{ secrets.CONTABO_HOST }}
+          CONTABO_USER: ${{ secrets.CONTABO_USER }}
+          CONTABO_SSH_KEY: ${{ secrets.CONTABO_SSH_KEY }}
+          CONTABO_PORT: ${{ secrets.CONTABO_PORT }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+          LENDING_IMAGE: ${{ env.IMAGE }}:${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CONTABO_HOST}" ] || [ -z "${CONTABO_USER}" ] || [ -z "${CONTABO_SSH_KEY}" ]; then
+            echo "Set CONTABO_HOST, CONTABO_USER, and CONTABO_SSH_KEY in the repository Actions secrets."
+            exit 1
+          fi
+          mkdir -p "${HOME}/.ssh"
+          printf '%s\n' "${CONTABO_SSH_KEY}" > "${HOME}/.ssh/contabo"
+          chmod 600 "${HOME}/.ssh/contabo"
+          port="${CONTABO_PORT:-22}"
+          ssh_opts=(-i "${HOME}/.ssh/contabo" -p "${port}" -o BatchMode=yes -o StrictHostKeyChecking=accept-new)
+          scp_opts=(-i "${HOME}/.ssh/contabo" -P "${port}" -o BatchMode=yes -o StrictHostKeyChecking=accept-new)
+          target="${CONTABO_USER}@${CONTABO_HOST}"
+
+          ssh "${ssh_opts[@]}" "${target}" "mkdir -p /opt/loan-app"
+          scp "${scp_opts[@]}" loan-backend-service/docker-compose.dev.yml "${target}:/opt/loan-app/docker-compose.dev.yml"
+
+          logout() {
+            ssh "${ssh_opts[@]}" "${target}" "docker logout ghcr.io" || true
+          }
+          trap logout EXIT
+
+          printf '%s' "${GHCR_TOKEN}" | ssh "${ssh_opts[@]}" "${target}" \
+            "docker login ghcr.io -u $(printf '%q' "${GHCR_USER}") --password-stdin"
+
+          image_quoted="$(printf '%q' "${LENDING_IMAGE}")"
+          ssh "${ssh_opts[@]}" "${target}" "LENDING_IMAGE=${image_quoted} bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd /opt/loan-app
+          if [ ! -f .env ]; then
+            echo "Create /opt/loan-app/.env from loan-backend-service/.env.dev.example. This deploy does not write that file."
+            exit 1
+          fi
+          export LENDING_IMAGE
+          docker compose -f docker-compose.dev.yml --env-file .env pull app
+          docker logout ghcr.io || true
+          docker compose -f docker-compose.dev.yml --env-file .env up -d
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/actuator/health/readiness; then
+              echo
+              exit 0
+            fi
+            echo "Waiting for readiness (${i}/60)"
+            sleep 5
+          done
+          docker compose -f docker-compose.dev.yml --env-file .env logs --tail 80 app
+          exit 1
+          REMOTE

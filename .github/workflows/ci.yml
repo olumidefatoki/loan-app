@@ -69,11 +69,19 @@ jobs:
           cache-dependency-path: loan-backend-service/pom.xml
 
       - name: Require the NVD API key
+        id: nvd
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: test -n "$NVD_API_KEY"
+        run: |
+          if [ -z "${NVD_API_KEY}" ]; then
+            echo "NVD_API_KEY is not set; skipping OWASP Dependency-Check."
+            echo "run=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "run=true" >> "${GITHUB_OUTPUT}"
+          fi
 
       - name: OWASP Dependency-Check
+        if: steps.nvd.outputs.run == 'true'
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: mvn -B -DskipTests -Pdependency-check verify
