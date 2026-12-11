@@ -2,6 +2,7 @@ name: lending-production
 
 services:
   postgres:
+    container_name: lending-postgres
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?set from the secrets manager}
@@ -17,6 +18,7 @@ services:
     restart: unless-stopped
 
   redis:
+    container_name: lending-redis
     image: redis:7-alpine
     command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?set from the secrets manager}"]
     volumes:
@@ -29,6 +31,7 @@ services:
     restart: unless-stopped
 
   rabbitmq:
+    container_name: lending-rabbitmq
     image: rabbitmq:3.13-management-alpine
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?set from the secrets manager}
@@ -44,6 +47,7 @@ services:
     restart: unless-stopped
 
   app:
+    container_name: lending-app
     image: ${LENDING_IMAGE:?set the scanned image reference}
     depends_on:
       postgres:
