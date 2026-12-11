@@ -88,7 +88,7 @@ services:
       CORE_BANKING_API_KEY: ${CORE_BANKING_API_KEY:-}
       CORE_BANKING_WEBHOOK_SECRET: ${CORE_BANKING_WEBHOOK_SECRET:?set from the secrets manager}
     ports:
-      - "127.0.0.1:${APP_PORT:-8080}:8080"
+      - "${APP_PORT:-8080}:8080"
     volumes:
       - lending-documents:/var/lib/lending
     restart: unless-stopped
