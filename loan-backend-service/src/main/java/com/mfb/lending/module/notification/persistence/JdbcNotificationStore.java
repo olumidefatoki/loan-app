@@ -28,6 +28,13 @@ public class JdbcNotificationStore implements NotificationStore {
             last_error, correlation_id, created_at, sent_at, read_at
             """;
 
+    /** Qualified for UPDATE ... FROM CTE RETURNING (avoids ambiguous id). */
+    private static final String MESSAGE_COLUMNS_N = """
+            n.id, n.customer_id, n.user_id, n.event_type, n.channel, n.template_code, n.subject, n.body,
+            n.payload::text AS payload, n.status, n.dedupe_key, n.attempt_count, n.max_attempts, n.next_attempt_at,
+            n.provider_code, n.provider_message_id, n.last_error, n.correlation_id, n.created_at, n.sent_at, n.read_at
+            """;
+
     private final NamedParameterJdbcTemplate jdbc;
 
     public JdbcNotificationStore(NamedParameterJdbcTemplate jdbc) {
@@ -93,7 +100,7 @@ public class JdbcNotificationStore implements NotificationStore {
                 FROM due
                 WHERE n.id = due.id
                 RETURNING
-                """ + MESSAGE_COLUMNS,
+                """ + MESSAGE_COLUMNS_N,
                 new MapSqlParameterSource().addValue("now", offset(now)).addValue("limit", limit),
                 (rs, row) -> message(rs));
     }
