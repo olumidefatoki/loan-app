@@ -76,6 +76,8 @@ services:
       OTP_PEPPER: ${OTP_PEPPER:?set from the secrets manager}
       APP_DATA_KEY: ${APP_DATA_KEY:?set from the secrets manager}
       CUSTOMER_DOCUMENT_DIR: /var/lib/lending/customer-documents
+      OFFER_DOCUMENT_DIR: /var/lib/lending/agreements
+      REPORT_EXPORT_DIR: /var/lib/lending/exports
       CORE_BANKING_PROVIDER: http
       CORE_BANKING_BASE_URL: ${CORE_BANKING_BASE_URL:?set from the secrets manager}
       CORE_BANKING_AUTH_METHOD: ${CORE_BANKING_AUTH_METHOD:?set from the secrets manager}
