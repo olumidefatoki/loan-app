@@ -9,3 +9,5 @@ target/
 *.log
 .DS_Store
 .env.production.example
+.env.development.example
+.env.test.example
