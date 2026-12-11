@@ -49,6 +49,8 @@ services:
   app:
     container_name: lending-app
     image: ${LENDING_IMAGE:?set the scanned image reference}
+    # Entrypoint must start as root to chown the documents volume, then drops to lending.
+    user: "0:0"
     depends_on:
       postgres:
         condition: service_healthy
