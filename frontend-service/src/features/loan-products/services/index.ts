@@ -1,2 +1,16 @@
-/** Live API integration for this module has not been built. Do not present sample records as bank data. */
-export const integrationStatus = 'pending' as const
+export {
+  activateLoanProduct,
+  approveLoanProduct,
+  createLoanProduct,
+  deactivateLoanProduct,
+  getLoanProduct,
+  listLoanProductVersions,
+  listLoanProducts,
+  listProductsForNewApplications,
+  openLoanProductVersion,
+  submitLoanProduct,
+  suspendLoanProduct,
+  updateLoanProduct,
+} from './productApi'
+
+export const integrationStatus = 'live' as const

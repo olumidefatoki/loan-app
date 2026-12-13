@@ -1,1 +1,8 @@
-export {}
+export { ProductApprovalPage } from './ProductApprovalPage'
+export { ProductCollateralPage, ProductEditPage, ProductEligibilityPage, ProductFeesPage, ProductInterestPage, ProductRepaymentPage } from './ProductEditPage'
+export { ProductCreatePage } from './ProductCreatePage'
+export { ProductDashboardPage } from './ProductDashboardPage'
+export { ProductDetailsPage } from './ProductDetailsPage'
+export { ProductListPage } from './ProductListPage'
+export { ProductVersionPage, ProductVersionsPage } from './ProductVersionsPage'
+export { ProductWorkspace } from './ProductWorkspace'
