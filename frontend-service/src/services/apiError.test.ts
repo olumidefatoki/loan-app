@@ -33,4 +33,25 @@ describe('toApiRequestError', () => {
     error.code = 'ECONNABORTED'
     expect(toApiRequestError(error).code).toBe('TIMEOUT')
   })
+
+  it('reads a retry delay when the response sends one', () => {
+    const error = new axios.AxiosError('Too many attempts')
+    error.response = {
+      status: 429,
+      statusText: 'Too Many Requests',
+      headers: { 'retry-after': '30' },
+      config: {} as InternalAxiosRequestConfig,
+      data: {
+        success: false,
+        code: 'RATE_LIMITED',
+        message: 'Too many attempts. Try again later',
+        errors: [],
+        correlationId: 'cid-2',
+        timestamp: '2026-12-12T12:00:00Z',
+        path: '/api/v1/auth/forgot-password',
+      },
+    } as AxiosResponse
+
+    expect(toApiRequestError(error).retryAfterSeconds).toBe(30)
+  })
 })

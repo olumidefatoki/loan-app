@@ -26,7 +26,7 @@ async function establishSession(tokens: AuthTokenResponse, principalType: Princi
   try {
     return await authApi.currentUser()
   } catch (error) {
-    clearSession()
+    clearSession('logout')
     throw error
   }
 }
@@ -136,12 +136,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } catch {
       // The browser session still ends when the server cannot be reached.
     } finally {
-      clearSession()
+      clearSession('logout')
       setUser(null)
       setStatus('anonymous')
       queryClient.clear()
     }
   }, [user])
+
+  const discardLocalSession = useCallback(() => {
+    clearSession('logout')
+    setUser(null)
+    setStatus('anonymous')
+    queryClient.clear()
+  }, [])
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -155,6 +162,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       forgotPassword,
       resetPassword,
       logout,
+      discardLocalSession,
     }),
     [
       status,
@@ -167,6 +175,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       forgotPassword,
       resetPassword,
       logout,
+      discardLocalSession,
     ],
   )
 

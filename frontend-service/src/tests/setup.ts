@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
-import { clearSession } from '../store/sessionStore'
+import { clearSession, consumeSessionEnd } from '../store/sessionStore'
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
@@ -18,5 +18,6 @@ Object.defineProperty(window, 'matchMedia', {
 afterEach(() => {
   cleanup()
   clearSession()
+  consumeSessionEnd()
   sessionStorage.clear()
 })

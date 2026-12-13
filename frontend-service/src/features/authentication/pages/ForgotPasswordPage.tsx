@@ -10,13 +10,20 @@ import { formErrorMessage } from '../../../utils/forms'
 import { AuthCard } from '../components/AuthCard'
 import { useAuth } from '../hooks/useAuth'
 import { forgotPasswordSchema, type ForgotPasswordValues } from '../schemas/authSchemas'
+import type { PrincipalType } from '../../../types/auth'
 
-export function ForgotPasswordPage() {
+type ForgotPasswordPageProps = {
+  portal?: PrincipalType
+}
+
+export function ForgotPasswordPage({ portal = 'CUSTOMER' }: ForgotPasswordPageProps) {
   useDocumentTitle('Forgot password')
   const { forgotPassword } = useAuth()
   const navigate = useNavigate()
   const [formError, setFormError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const loginPath = portal === 'STAFF' ? '/staff/login' : '/customer/login'
+  const resetPath = portal === 'STAFF' ? '/staff/reset-password' : '/customer/reset-password'
   const form = useForm<ForgotPasswordValues>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { identifier: '' },
@@ -43,10 +50,10 @@ export function ForgotPasswordPage() {
         {success ? <Alert severity="success">{success}</Alert> : null}
         <RhfTextField name="identifier" control={form.control} label="Email or phone number" autoComplete="username" />
         <FormActions
-          submitLabel="Send code"
+          submitLabel={success ? 'Send another code' : 'Send code'}
           loading={form.formState.isSubmitting}
-          onCancel={() => navigate('/customer/reset-password', { state: { identifier: form.getValues('identifier') } })}
-          cancelLabel="I have a code"
+          onCancel={() => navigate(success ? resetPath : loginPath, { state: { identifier: form.getValues('identifier') } })}
+          cancelLabel={success ? 'Enter the code' : 'Back to sign in'}
         />
       </Stack>
     </AuthCard>

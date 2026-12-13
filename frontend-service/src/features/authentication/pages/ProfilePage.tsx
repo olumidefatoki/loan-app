@@ -1,7 +1,9 @@
-import { Card, CardContent, Stack, Typography } from '@mui/material'
+import { Button, Card, CardContent, Stack, Typography } from '@mui/material'
+import { Link as RouterLink } from 'react-router'
 import { PageHeader } from '../../../components/navigation/PageHeader'
 import { StatusChip } from '../../../components/feedback/StatusChip'
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle'
+import { getSessionId } from '../../../store/sessionStore'
 import { maskEmail, maskValue } from '../../../utils/mask'
 import { useAuth } from '../hooks/useAuth'
 
@@ -12,6 +14,8 @@ export function ProfilePage() {
     return null
   }
   const name = user.fullName || user.businessName || 'Signed in'
+  const sessionId = getSessionId()
+  const changePasswordTo = user.principalType === 'CUSTOMER' ? '/customer/change-password' : '/staff/change-password'
   return (
     <>
       <PageHeader title="Profile" description="Details from your signed-in session." />
@@ -34,6 +38,13 @@ export function ProfilePage() {
             {user.roles.length > 0 ? (
               <Typography color="text.secondary">Roles {user.roles.join(', ')}</Typography>
             ) : null}
+            {user.principalType === 'STAFF' && user.passwordExpiresAt ? (
+              <Typography color="text.secondary">Password expiry {new Date(user.passwordExpiresAt).toLocaleString()}</Typography>
+            ) : null}
+            {sessionId ? <Typography color="text.secondary">This browser session {sessionId}</Typography> : null}
+            <Button component={RouterLink} to={changePasswordTo} variant="outlined">
+              Change password
+            </Button>
             {user.principalType === 'STAFF' ? (
               <Typography color="text.secondary">
                 {user.branchIds.length > 0

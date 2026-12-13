@@ -1,4 +1,6 @@
+import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined'
 import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined'
+import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined'
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined'
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
@@ -28,6 +30,8 @@ export type NavItem = {
 
 export const staffNav: NavItem[] = [
   { id: 'home', label: 'Home', to: '/staff', icon: DashboardOutlinedIcon },
+  { id: 'users', label: 'Users', to: '/staff/users', permission: 'USER_MANAGE', icon: ManageAccountsOutlinedIcon },
+  { id: 'roles', label: 'Roles', to: '/staff/roles', permission: 'SYSTEM_CONFIGURE', icon: AdminPanelSettingsOutlinedIcon },
   { id: 'customers', label: 'Customers', to: '/staff/customers', permission: 'CUSTOMER_VIEW', icon: PeopleOutlinedIcon },
   { id: 'kyc', label: 'KYC', to: '/staff/kyc', permission: 'CUSTOMER_VIEW', icon: VerifiedUserOutlinedIcon },
   {

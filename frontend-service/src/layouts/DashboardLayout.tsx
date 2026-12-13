@@ -1,6 +1,7 @@
 import { Box, useMediaQuery, useTheme } from '@mui/material'
 import { useState } from 'react'
 import { Outlet, useNavigate } from 'react-router'
+import { ConfirmDialog } from '../components/feedback/ConfirmDialog'
 import { visibleStaffNav } from '../config/navigation'
 import { AppHeader } from '../components/navigation/AppHeader'
 import { Sidebar } from '../components/navigation/Sidebar'
@@ -13,6 +14,7 @@ export function DashboardLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [loggingOut, setLoggingOut] = useState(false)
+  const [confirmLogout, setConfirmLogout] = useState(false)
 
   if (!user) {
     return null
@@ -44,15 +46,24 @@ export function DashboardLayout() {
           onMenu={() => setOpen(true)}
           user={user}
           profileTo="/staff/profile"
-          onLogout={() => {
-            void handleLogout()
-          }}
+          onLogout={() => setConfirmLogout(true)}
           loggingOut={loggingOut}
         />
         <Box component="main" id="main" sx={{ p: { xs: 2, md: 3 }, flex: 1 }}>
           <Outlet />
         </Box>
       </Box>
+      <ConfirmDialog
+        open={confirmLogout}
+        title="Sign out"
+        description="This revokes the current session and its refresh tokens."
+        confirmLabel="Sign out"
+        loading={loggingOut}
+        onClose={() => setConfirmLogout(false)}
+        onConfirm={() => {
+          void handleLogout()
+        }}
+      />
     </Box>
   )
 }

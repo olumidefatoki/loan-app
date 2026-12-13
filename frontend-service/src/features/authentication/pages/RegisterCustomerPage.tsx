@@ -9,6 +9,7 @@ import { RhfTextField } from '../../../components/forms/RhfTextField'
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle'
 import { applyApiFieldErrors, formErrorMessage } from '../../../utils/forms'
 import { AuthCard } from '../components/AuthCard'
+import { PasswordField } from '../components/PasswordField'
 import { useAuth } from '../hooks/useAuth'
 import { registerSchema, type RegisterValues } from '../schemas/authSchemas'
 
@@ -84,8 +85,8 @@ export function RegisterCustomerPage() {
           ) : null}
           <RhfTextField name="email" control={form.control} label="Email" type="email" autoComplete="email" />
           <RhfTextField name="phoneNumber" control={form.control} label="Phone number" autoComplete="tel" inputMode="tel" />
-          <RhfTextField name="password" control={form.control} label="Password" type="password" autoComplete="new-password" />
-          <RhfTextField name="confirmPassword" control={form.control} label="Confirm password" type="password" autoComplete="new-password" />
+          <PasswordField name="password" control={form.control} label="Password" autoComplete="new-password" showStrength />
+          <PasswordField name="confirmPassword" control={form.control} label="Confirm password" autoComplete="new-password" />
         </FormSection>
         <FormActions submitLabel="Create account" loading={form.formState.isSubmitting} />
         <MuiLink component={RouterLink} to="/customer/login">

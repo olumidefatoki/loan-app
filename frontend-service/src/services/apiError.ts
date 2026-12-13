@@ -7,6 +7,7 @@ export class ApiRequestError extends Error {
   readonly fieldErrors: FieldViolation[]
   readonly correlationId?: string
   readonly path?: string
+  readonly retryAfterSeconds?: number
 
   constructor(
     message: string,
@@ -15,6 +16,7 @@ export class ApiRequestError extends Error {
     fieldErrors: FieldViolation[],
     correlationId?: string,
     path?: string,
+    retryAfterSeconds?: number,
   ) {
     super(message)
     this.name = 'ApiRequestError'
@@ -23,7 +25,32 @@ export class ApiRequestError extends Error {
     this.fieldErrors = fieldErrors
     this.correlationId = correlationId
     this.path = path
+    this.retryAfterSeconds = retryAfterSeconds
   }
+}
+
+function retryAfterSeconds(headers: unknown): number | undefined {
+  if (typeof headers !== 'object' || headers === null) {
+    return undefined
+  }
+  const bag = headers as { get?: (name: string) => unknown; 'retry-after'?: unknown }
+  const raw = typeof bag.get === 'function' ? bag.get('retry-after') : bag['retry-after']
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) {
+    return Math.ceil(raw)
+  }
+  if (typeof raw !== 'string' || raw.trim().length === 0) {
+    return undefined
+  }
+  const seconds = Number(raw)
+  if (Number.isFinite(seconds) && seconds > 0) {
+    return Math.ceil(seconds)
+  }
+  const until = Date.parse(raw)
+  if (Number.isNaN(until)) {
+    return undefined
+  }
+  const delta = Math.ceil((until - Date.now()) / 1000)
+  return delta > 0 ? delta : undefined
 }
 
 function isApiErrorBody(value: unknown): value is ApiErrorBody {
@@ -54,6 +81,7 @@ export function toApiRequestError(error: unknown): ApiRequestError {
         body.errors,
         body.correlationId,
         body.path,
+        retryAfterSeconds(error.response?.headers),
       )
     }
     if (!error.response) {

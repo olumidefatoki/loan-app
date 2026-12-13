@@ -35,6 +35,7 @@ export function authValue(overrides: Partial<AuthContextValue> = {}): AuthContex
     forgotPassword: vi.fn(),
     resetPassword: vi.fn(),
     logout: vi.fn(),
+    discardLocalSession: vi.fn(),
     ...overrides,
   }
 }

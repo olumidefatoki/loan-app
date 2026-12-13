@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
 import { FormActions } from '../../../components/forms/FormActions'
-import { RhfTextField } from '../../../components/forms/RhfTextField'
+import { OtpField } from '../components/OtpField'
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle'
 import { applyApiFieldErrors, formErrorMessage } from '../../../utils/forms'
 import { safeReturnPath } from '../../../utils/redirect'
@@ -67,7 +67,7 @@ export function StaffMfaPage() {
     <AuthCard title="Authentication code" subtitle="Enter the 6 digit code from your authenticator.">
       <Stack component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)} noValidate>
         {formError ? <Alert severity="error">{formError}</Alert> : null}
-        <RhfTextField name="code" control={form.control} label="Authentication code" autoComplete="one-time-code" inputMode="numeric" />
+        <OtpField name="code" control={form.control} label="Authentication code" maxLength={6} />
         <FormActions submitLabel="Continue" loading={form.formState.isSubmitting} />
       </Stack>
     </AuthCard>

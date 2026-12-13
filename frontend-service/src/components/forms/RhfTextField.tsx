@@ -8,6 +8,7 @@ type RhfTextFieldProps<T extends FieldValues> = {
   type?: string
   autoComplete?: string
   inputMode?: 'text' | 'numeric' | 'email' | 'tel'
+  disabled?: boolean
 }
 
 export function RhfTextField<T extends FieldValues>({
@@ -17,6 +18,7 @@ export function RhfTextField<T extends FieldValues>({
   type = 'text',
   autoComplete,
   inputMode,
+  disabled = false,
 }: RhfTextFieldProps<T>) {
   return (
     <Controller
@@ -28,6 +30,7 @@ export function RhfTextField<T extends FieldValues>({
           label={label}
           type={type}
           autoComplete={autoComplete}
+          disabled={disabled}
           error={Boolean(fieldState.error)}
           helperText={fieldState.error?.message}
           slotProps={{

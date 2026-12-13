@@ -5,6 +5,8 @@ import { useForm } from 'react-hook-form'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
 import { FormActions } from '../../../components/forms/FormActions'
 import { RhfTextField } from '../../../components/forms/RhfTextField'
+import { readStateString } from '../../../utils/locationState'
+import { PasswordField } from '../components/PasswordField'
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle'
 import { ApiRequestError } from '../../../services/apiError'
 import { applyApiFieldErrors, formErrorMessage } from '../../../utils/forms'
@@ -20,6 +22,7 @@ export function CustomerLoginPage() {
   const location = useLocation()
   const [formError, setFormError] = useState<string | null>(null)
   const [errorCode, setErrorCode] = useState<string | null>(null)
+  const notice = readStateString(location.state, 'notice')
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { identifier: '', password: '' },
@@ -42,6 +45,7 @@ export function CustomerLoginPage() {
   return (
     <AuthCard title="Customer sign in" subtitle="Individual and SME customers use this sign in.">
       <Stack component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        {notice ? <Alert severity="success">{notice}</Alert> : null}
         {formError ? <Alert severity="error">{formError}</Alert> : null}
         {errorCode === 'ACCOUNT_NOT_VERIFIED' ? (
           <MuiLink component={RouterLink} to="/customer/verify">
@@ -54,7 +58,7 @@ export function CustomerLoginPage() {
           </MuiLink>
         ) : null}
         <RhfTextField name="identifier" control={form.control} label="Email or phone number" autoComplete="username" />
-        <RhfTextField name="password" control={form.control} label="Password" type="password" autoComplete="current-password" />
+        <PasswordField name="password" control={form.control} label="Password" autoComplete="current-password" />
         <FormActions submitLabel="Sign in" loading={form.formState.isSubmitting} />
         <Stack direction="row" spacing={2}>
           <MuiLink component={RouterLink} to="/customer/register">

@@ -46,4 +46,13 @@ describe('StaffLoginPage', () => {
     expect(await screen.findByText('Password must contain a symbol')).toBeInTheDocument()
     expect(screen.getByLabelText('Email or phone number')).toHaveValue('ada@example.com')
   })
+
+  it('can reveal the password without submitting it', async () => {
+    const user = userEvent.setup()
+    renderLogin()
+    const password = screen.getByLabelText('Password')
+    expect(password).toHaveAttribute('type', 'password')
+    await user.click(screen.getByRole('button', { name: 'Show Password' }))
+    expect(password).toHaveAttribute('type', 'text')
+  })
 })

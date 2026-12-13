@@ -23,4 +23,5 @@ export type AuthContextValue = {
   forgotPassword: (identifier: string) => Promise<string>
   resetPassword: (input: ResetPasswordRequest) => Promise<string>
   logout: () => Promise<void>
+  discardLocalSession: () => void
 }

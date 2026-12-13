@@ -1,11 +1,15 @@
 import { useRoutes, type RouteObject } from 'react-router'
+import { staffAccessRoutes } from '../features/authentication/adminRoutes'
 import { GuestOnly } from '../features/authentication/components/GuestOnly'
 import { RequireAuth } from '../features/authentication/components/RequireAuth'
+import { SessionEndRedirect } from '../features/authentication/components/SessionEndRedirect'
+import { ChangePasswordPage } from '../features/authentication/pages/ChangePasswordPage'
 import { CustomerLoginPage } from '../features/authentication/pages/CustomerLoginPage'
 import { ForgotPasswordPage } from '../features/authentication/pages/ForgotPasswordPage'
 import { ProfilePage } from '../features/authentication/pages/ProfilePage'
 import { RegisterCustomerPage } from '../features/authentication/pages/RegisterCustomerPage'
 import { ResetPasswordPage } from '../features/authentication/pages/ResetPasswordPage'
+import { SessionExpiredPage } from '../features/authentication/pages/SessionExpiredPage'
 import { StaffLoginPage } from '../features/authentication/pages/StaffLoginPage'
 import { StaffMfaPage } from '../features/authentication/pages/StaffMfaPage'
 import { VerifyOtpPage } from '../features/authentication/pages/VerifyOtpPage'
@@ -35,6 +39,9 @@ const appRoutes: RouteObject[] = [
     element: <AuthLayout />,
     children: [
       { path: '/', element: <PortalChoicePage /> },
+      { path: '/session-expired', element: <SessionExpiredPage /> },
+      { path: '/staff/forgot-password', element: <ForgotPasswordPage portal="STAFF" /> },
+      { path: '/staff/reset-password', element: <ResetPasswordPage portal="STAFF" /> },
       {
         element: <GuestOnly principal="STAFF" />,
         children: [
@@ -63,6 +70,8 @@ const appRoutes: RouteObject[] = [
         children: [
           { index: true, element: <StaffHomePage /> },
           { path: 'profile', element: <ProfilePage /> },
+          { path: 'change-password', element: <ChangePasswordPage portal="STAFF" /> },
+          ...staffAccessRoutes,
           ...customerRoutes,
           ...kycRoutes,
           ...productRoutes,
@@ -89,6 +98,7 @@ const appRoutes: RouteObject[] = [
         children: [
           { index: true, element: <CustomerHomePage /> },
           { path: 'profile', element: <ProfilePage /> },
+          { path: 'change-password', element: <ChangePasswordPage portal="CUSTOMER" /> },
           ...customerApplicationRoutes,
           ...customerLoanRoutes,
           ...customerOfferRoutes,
@@ -100,5 +110,10 @@ const appRoutes: RouteObject[] = [
 ]
 
 export function AppRoutes() {
-  return useRoutes(appRoutes)
+  return (
+    <>
+      <SessionEndRedirect />
+      {useRoutes(appRoutes)}
+    </>
+  )
 }

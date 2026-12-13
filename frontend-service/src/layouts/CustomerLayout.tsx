@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { customerNav } from '../config/navigation'
 import { Brand } from '../components/common/Brand'
+import { ConfirmDialog } from '../components/feedback/ConfirmDialog'
 import { AppHeader } from '../components/navigation/AppHeader'
 import { useAuth } from '../features/authentication/hooks/useAuth'
 
@@ -11,6 +12,7 @@ export function CustomerLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const [loggingOut, setLoggingOut] = useState(false)
+  const [confirmLogout, setConfirmLogout] = useState(false)
   const current = customerNav.find((item) =>
     item.to === '/customer' ? location.pathname === '/customer' : location.pathname.startsWith(item.to),
   )
@@ -37,9 +39,7 @@ export function CustomerLayout() {
       <AppHeader
         user={user}
         profileTo="/customer/profile"
-        onLogout={() => {
-          void handleLogout()
-        }}
+        onLogout={() => setConfirmLogout(true)}
         loggingOut={loggingOut}
       />
       <Stack
@@ -104,6 +104,17 @@ export function CustomerLayout() {
           })}
         </BottomNavigation>
       </Paper>
+      <ConfirmDialog
+        open={confirmLogout}
+        title="Sign out"
+        description="This revokes the current session and its refresh tokens."
+        confirmLabel="Sign out"
+        loading={loggingOut}
+        onClose={() => setConfirmLogout(false)}
+        onConfirm={() => {
+          void handleLogout()
+        }}
+      />
     </Box>
   )
 }

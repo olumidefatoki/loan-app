@@ -1,4 +1,4 @@
-import { Alert, MenuItem, Stack, TextField } from '@mui/material'
+import { Alert, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
@@ -8,6 +8,7 @@ import { RhfTextField } from '../../../components/forms/RhfTextField'
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle'
 import { applyApiFieldErrors, formErrorMessage } from '../../../utils/forms'
 import { AuthCard } from '../components/AuthCard'
+import { OtpField } from '../components/OtpField'
 import { useAuth } from '../hooks/useAuth'
 import { verifyOtpSchema, type VerifyOtpValues } from '../schemas/authSchemas'
 
@@ -71,7 +72,10 @@ export function VerifyOtpPage() {
             </TextField>
           )}
         />
-        <RhfTextField name="code" control={form.control} label="Verification code" autoComplete="one-time-code" inputMode="numeric" />
+        <OtpField name="code" control={form.control} label="Verification code" maxLength={8} />
+        <Typography variant="body2" color="text.secondary">
+          Registration is the only action that issues an email or phone verification code. This screen cannot request another one.
+        </Typography>
         <FormActions
           submitLabel="Verify"
           loading={form.formState.isSubmitting}

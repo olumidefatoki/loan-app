@@ -15,9 +15,17 @@ type AccessSession = {
   sessionId: string
 }
 
+export type SessionEndReason = 'logout' | 'expired'
+
+export type SessionEnd = {
+  reason: SessionEndReason
+  principal: PrincipalType | null
+}
+
 type SessionListener = () => void
 
 let access: AccessSession | null = null
+let sessionEnd: SessionEnd | null = null
 const listeners = new Set<SessionListener>()
 
 function isPrincipal(value: unknown): value is PrincipalType {
@@ -30,6 +38,10 @@ export function getAccessToken(): string | null {
 
 export function getPrincipalType(): PrincipalType | null {
   return access?.principalType ?? readRefresh()?.principalType ?? null
+}
+
+export function getSessionId(): string | null {
+  return access?.sessionId ?? readRefresh()?.sessionId ?? null
 }
 
 export function readRefresh(): RefreshSession | null {
@@ -81,10 +93,25 @@ export function setSession(tokens: {
   notify()
 }
 
-export function clearSession(): void {
+export function clearSession(reason: SessionEndReason = 'expired'): void {
+  const hadSession = access !== null || readRefresh() !== null
+  const principal = access?.principalType ?? readRefresh()?.principalType ?? null
   access = null
   sessionStorage.removeItem(REFRESH_KEY)
+  if (hadSession) {
+    sessionEnd = { reason, principal }
+  }
   notify()
+}
+
+export function peekSessionEnd(): SessionEnd | null {
+  return sessionEnd
+}
+
+export function consumeSessionEnd(): SessionEnd | null {
+  const current = sessionEnd
+  sessionEnd = null
+  return current
 }
 
 export function subscribeSession(listener: SessionListener): () => void {

@@ -7,28 +7,36 @@ import { FormActions } from '../../../components/forms/FormActions'
 import { RhfTextField } from '../../../components/forms/RhfTextField'
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle'
 import { ApiRequestError } from '../../../services/apiError'
+import type { PrincipalType } from '../../../types/auth'
 import { applyApiFieldErrors, formErrorMessage } from '../../../utils/forms'
+import { readStateString } from '../../../utils/locationState'
 import { AuthCard } from '../components/AuthCard'
+import { OtpField } from '../components/OtpField'
+import { PasswordField } from '../components/PasswordField'
+import { ResendCodeButton } from '../components/ResendCodeButton'
 import { useAuth } from '../hooks/useAuth'
+import { useRetryCountdown } from '../hooks/useRetryCountdown'
 import { resetPasswordSchema, type ResetPasswordValues } from '../schemas/authSchemas'
 
-function readIdentifier(state: unknown): string {
-  if (typeof state === 'object' && state !== null && 'identifier' in state && typeof state.identifier === 'string') {
-    return state.identifier
-  }
-  return ''
+type ResetPasswordPageProps = {
+  portal?: PrincipalType
 }
 
-export function ResetPasswordPage() {
+export function ResetPasswordPage({ portal = 'CUSTOMER' }: ResetPasswordPageProps) {
   useDocumentTitle('Reset password')
-  const { resetPassword } = useAuth()
+  const { resetPassword, forgotPassword, discardLocalSession } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+  const loginPath = portal === 'STAFF' ? '/staff/login' : '/customer/login'
   const [formError, setFormError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [retryUntil, setRetryUntil] = useState<number | null>(null)
+  const [resending, setResending] = useState(false)
+  const remainingSeconds = useRetryCountdown(retryUntil)
   const form = useForm<ResetPasswordValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: {
-      identifier: readIdentifier(location.state),
+      identifier: readStateString(location.state, 'identifier') ?? '',
       code: '',
       newPassword: '',
       confirmPassword: '',
@@ -38,19 +46,28 @@ export function ResetPasswordPage() {
   async function onSubmit(values: ResetPasswordValues) {
     setFormError(null)
     try {
-      await resetPassword({
+      const message = await resetPassword({
         identifier: values.identifier,
         code: values.code,
         newPassword: values.newPassword,
       })
-      navigate('/customer/login', { replace: true })
+      discardLocalSession()
+      navigate(loginPath, { replace: true, state: { notice: message } })
     } catch (error) {
       if (error instanceof ApiRequestError) {
         const fieldErrors = error.fieldErrors.map((violation) =>
           violation.field === 'password' ? { ...violation, field: 'newPassword' } : violation,
         )
         applyApiFieldErrors(
-          new ApiRequestError(error.message, error.status, error.code, fieldErrors, error.correlationId, error.path),
+          new ApiRequestError(
+            error.message,
+            error.status,
+            error.code,
+            fieldErrors,
+            error.correlationId,
+            error.path,
+            error.retryAfterSeconds,
+          ),
           form.setError,
         )
       }
@@ -58,15 +75,43 @@ export function ResetPasswordPage() {
     }
   }
 
+  async function resend() {
+    const identifier = form.getValues('identifier').trim()
+    if (!identifier) {
+      form.setError('identifier', { message: 'Enter your email or phone number' })
+      return
+    }
+    setResending(true)
+    setFormError(null)
+    setNotice(null)
+    try {
+      setNotice(await forgotPassword(identifier))
+      setRetryUntil(null)
+    } catch (error) {
+      setFormError(formErrorMessage(error, 'Another code could not be sent'))
+      if (error instanceof ApiRequestError && error.retryAfterSeconds) {
+        setRetryUntil(Date.now() + error.retryAfterSeconds * 1000)
+      }
+    } finally {
+      setResending(false)
+    }
+  }
+
   return (
-    <AuthCard title="Reset password" subtitle="Use the code from your email or phone. This signs you out of other sessions.">
+    <AuthCard title="Reset password" subtitle="Use the code from your email or phone. Resetting the password signs every session out.">
       <Stack component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)} noValidate>
         {formError ? <Alert severity="error">{formError}</Alert> : null}
+        {notice ? <Alert severity="success">{notice}</Alert> : null}
         <RhfTextField name="identifier" control={form.control} label="Email or phone number" autoComplete="username" />
-        <RhfTextField name="code" control={form.control} label="Reset code" autoComplete="one-time-code" inputMode="numeric" />
-        <RhfTextField name="newPassword" control={form.control} label="New password" type="password" autoComplete="new-password" />
-        <RhfTextField name="confirmPassword" control={form.control} label="Confirm password" type="password" autoComplete="new-password" />
-        <FormActions submitLabel="Reset password" loading={form.formState.isSubmitting} onCancel={() => navigate('/customer/login')} />
+        <OtpField name="code" control={form.control} label="Reset code" maxLength={8} />
+        <PasswordField name="newPassword" control={form.control} label="New password" autoComplete="new-password" showStrength />
+        <PasswordField name="confirmPassword" control={form.control} label="Confirm password" autoComplete="new-password" />
+        <FormActions
+          submitLabel="Reset password"
+          loading={form.formState.isSubmitting}
+          onCancel={() => navigate(loginPath)}
+          extra={<ResendCodeButton remainingSeconds={remainingSeconds} loading={resending} onResend={() => void resend()} />}
+        />
       </Stack>
     </AuthCard>
   )
