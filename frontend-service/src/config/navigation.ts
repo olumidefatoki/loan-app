@@ -1,0 +1,112 @@
+import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined'
+import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined'
+import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
+import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
+import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined'
+import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
+import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined'
+import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined'
+import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined'
+import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined'
+import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined'
+import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined'
+import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
+import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
+import type { SvgIconProps } from '@mui/material'
+import type { ComponentType } from 'react'
+import { hasPermission } from '../utils/permissions'
+
+export type NavItem = {
+  id: string
+  label: string
+  to: string
+  permission?: string
+  icon: ComponentType<SvgIconProps>
+}
+
+export const staffNav: NavItem[] = [
+  { id: 'home', label: 'Home', to: '/staff', icon: DashboardOutlinedIcon },
+  { id: 'customers', label: 'Customers', to: '/staff/customers', permission: 'CUSTOMER_VIEW', icon: PeopleOutlinedIcon },
+  { id: 'kyc', label: 'KYC', to: '/staff/kyc', permission: 'CUSTOMER_VIEW', icon: VerifiedUserOutlinedIcon },
+  {
+    id: 'loan-products',
+    label: 'Loan products',
+    to: '/staff/loan-products',
+    permission: 'LOAN_PRODUCT_VIEW',
+    icon: Inventory2OutlinedIcon,
+  },
+  {
+    id: 'applications',
+    label: 'Applications',
+    to: '/staff/applications',
+    permission: 'LOAN_APPLICATION_VIEW',
+    icon: DescriptionOutlinedIcon,
+  },
+  {
+    id: 'credit',
+    label: 'Credit',
+    to: '/staff/credit',
+    permission: 'CREDIT_ASSESSMENT_VIEW',
+    icon: FactCheckOutlinedIcon,
+  },
+  {
+    id: 'collateral',
+    label: 'Collateral',
+    to: '/staff/collateral',
+    permission: 'COLLATERAL_VIEW',
+    icon: ShieldOutlinedIcon,
+  },
+  { id: 'approvals', label: 'Approvals', to: '/staff/approvals', permission: 'APPROVAL_VIEW', icon: FactCheckOutlinedIcon },
+  { id: 'offers', label: 'Offers', to: '/staff/offers', permission: 'LOAN_OFFER_VIEW', icon: LocalOfferOutlinedIcon },
+  {
+    id: 'core-banking',
+    label: 'Core banking',
+    to: '/staff/core-banking',
+    permission: 'INTEGRATION_VIEW',
+    icon: AccountBalanceOutlinedIcon,
+  },
+  {
+    id: 'loans',
+    label: 'Loan servicing',
+    to: '/staff/loans',
+    permission: 'REPAYMENT_VIEW',
+    icon: PaymentsOutlinedIcon,
+  },
+  {
+    id: 'collections',
+    label: 'Collections',
+    to: '/staff/collections',
+    permission: 'COLLECTION_VIEW',
+    icon: PaymentsOutlinedIcon,
+  },
+  { id: 'reports', label: 'Reports', to: '/staff/reports', permission: 'REPORT_VIEW', icon: AssessmentOutlinedIcon },
+  {
+    id: 'compliance',
+    label: 'Compliance',
+    to: '/staff/compliance',
+    permission: 'COMPLIANCE_VIEW',
+    icon: GavelOutlinedIcon,
+  },
+  { id: 'audit', label: 'Audit', to: '/staff/audit', permission: 'AUDIT_VIEW', icon: HistoryOutlinedIcon },
+  {
+    id: 'complaints',
+    label: 'Complaints',
+    to: '/staff/complaints',
+    permission: 'COMPLAINT_VIEW',
+    icon: ReportProblemOutlinedIcon,
+  },
+]
+
+export const customerNav: NavItem[] = [
+  { id: 'home', label: 'Home', to: '/customer', icon: HomeOutlinedIcon },
+  { id: 'applications', label: 'Applications', to: '/customer/applications', icon: DescriptionOutlinedIcon },
+  { id: 'loans', label: 'Loans', to: '/customer/loans', icon: PaymentsOutlinedIcon },
+  { id: 'offers', label: 'Offers', to: '/customer/offers', icon: LocalOfferOutlinedIcon },
+  { id: 'profile', label: 'Profile', to: '/customer/profile', icon: PersonOutlinedIcon },
+]
+
+export function visibleStaffNav(permissions: readonly string[]): NavItem[] {
+  return staffNav.filter((item) => !item.permission || hasPermission(permissions, item.permission))
+}

@@ -1,0 +1,8 @@
+export { CustomerLoginPage } from './CustomerLoginPage'
+export { ForgotPasswordPage } from './ForgotPasswordPage'
+export { ProfilePage } from './ProfilePage'
+export { RegisterCustomerPage } from './RegisterCustomerPage'
+export { ResetPasswordPage } from './ResetPasswordPage'
+export { StaffLoginPage } from './StaffLoginPage'
+export { StaffMfaPage } from './StaffMfaPage'
+export { VerifyOtpPage } from './VerifyOtpPage'

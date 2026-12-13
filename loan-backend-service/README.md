@@ -8,6 +8,10 @@ Java 21 modular monolith for the MFB digital lending platform. This service is t
 - Maven 3.9+
 - Docker, for the local infrastructure and the image build
 
+## Usage guide
+
+Step-by-step walkthrough for local setup, staff bootstrap, customer onboarding, loan application through disbursement and repayment: [docs/platform-usage-guide.md](docs/platform-usage-guide.md).
+
 ## Local setup
 
 From `loan-backend-service`:
@@ -152,3 +156,11 @@ Loan, repayment, and other domain tables are left for their own epics.
 The repository workflow is `.github/workflows/ci.yml`. It runs `mvn verify -Pci`, packages the jar, scans for secrets with Gitleaks, runs Semgrep, runs OWASP Dependency-Check when `NVD_API_KEY` is set, builds the image, and scans that image with Trivy. SonarQube runs when the `SONAR_HOST_URL` repository variable and `SONAR_TOKEN` secret are set, and it waits for the quality gate. `loan-backend-service/.github/workflows/ci.yml` is the same pipeline for a checkout whose root is this service.
 
 Operational runbooks are in `docs/operations`. The security assessment and risk register are in `docs/security`. Production configuration is `.env.production.example` and `docker-compose.prod.yml`. Secrets for that profile come from the approved secrets manager. The process refuses the mock core banking provider and refuses secrets copied from the local example.
+
+
+
+docker build -t loan-backend-service:1.0.0 .
+
+export LENDING_IMAGE=loan-backend-service:1.0.0
+
+docker compose -f [docker-compose.prod](http://docker-compose.prod).yml --env-file .env up -d --force-recreate app
