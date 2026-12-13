@@ -14,6 +14,7 @@ import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined'
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined'
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined'
 import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined'
+import RuleOutlinedIcon from '@mui/icons-material/RuleOutlined'
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
 import type { SvgIconProps } from '@mui/material'
@@ -54,6 +55,13 @@ export const staffNav: NavItem[] = [
     to: '/staff/credit',
     permission: 'CREDIT_ASSESSMENT_VIEW',
     icon: FactCheckOutlinedIcon,
+  },
+  {
+    id: 'credit-policy',
+    label: 'Credit policy',
+    to: '/staff/credit/configuration',
+    permission: 'CREDIT_POLICY_MANAGE',
+    icon: RuleOutlinedIcon,
   },
   {
     id: 'collateral',

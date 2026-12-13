@@ -59,6 +59,7 @@ export function DataTable<T extends GridValidRowModel>({
         onSortModelChange={onSortModelChange}
         disableColumnSorting={!onSortModelChange}
         disableRowSelectionOnClick
+        disableVirtualization
         loading={loading}
         aria-label={label}
         slots={{
