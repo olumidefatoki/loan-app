@@ -75,12 +75,12 @@ export function CreditDashboardPage() {
                     <MetricList
                       group="credit-dashboard"
                       figures={[
-                        { label: 'Approved decisions', value: textOr(dashboard.approvedDecisions, '0') },
-                        { label: 'Rejected decisions', value: textOr(dashboard.rejectedDecisions, '0') },
+                        { label: 'Approved decisions', value: textOr(dashboard.approvedDecisions, 'Not supplied') },
+                        { label: 'Rejected decisions', value: textOr(dashboard.rejectedDecisions, 'Not supplied') },
                         { label: 'Approval rate', value: rateText(dashboard.approvalRate, dashboard.approvalRateDefined) },
                         { label: 'Rejection rate', value: rateText(dashboard.rejectionRate, dashboard.rejectionRateDefined) },
                         { label: 'Turnaround days', value: ratioText(dashboard.turnaroundDays) },
-                        { label: 'Turnaround sample', value: textOr(dashboard.turnaroundSample, '0') },
+                        { label: 'Turnaround sample', value: textOr(dashboard.turnaroundSample, 'Not supplied') },
                         { label: 'Average loan size', value: moneyText(dashboard.averageLoanSize) },
                         { label: 'Pending applications', value: textOr(dashboard.applications?.pending, 'Not supplied') },
                       ]}

@@ -54,7 +54,7 @@ export function AnalystDecisionPage() {
   const recommendationMutation = useMutation({
     mutationFn: (values: RecommendationValues) => {
       if (!isAnalystRecommendation(values.recommendation)) {
-        throw new Error('Choose a recommendation')
+        return Promise.reject(new Error('Choose a recommendation'))
       }
       return submitRecommendation(assessment.id ?? '', {
         recommendation: values.recommendation,
@@ -91,6 +91,10 @@ export function AnalystDecisionPage() {
   }
 
   async function onRecommendation(values: RecommendationValues) {
+    if (!isAnalystRecommendation(values.recommendation)) {
+      recommendationForm.setError('recommendation', { message: 'Choose a recommendation' })
+      return
+    }
     try {
       await recommendationMutation.mutateAsync(values)
     } catch (error) {

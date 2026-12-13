@@ -7,6 +7,7 @@ import { LoanSummaryCard } from '../../../components/common/LoanSummaryCard'
 import { ConfirmDialog } from '../../../components/feedback/ConfirmDialog'
 import { StatusChip } from '../../../components/feedback/StatusChip'
 import { BackendResultNotice } from '../components/BackendResultNotice'
+import { AssessmentSection } from '../components/AssessmentSection'
 import { MetricList } from '../components/MetricList'
 import { SourceBadge } from '../components/SourceBadge'
 import { moneyText, scoreText, textOr, workflowSteps, yesNo } from '../display'
@@ -63,7 +64,10 @@ export function AssessmentOverviewPage() {
   })
 
   return (
-    <Stack spacing={2}>
+    <AssessmentSection
+      title="Application assessment"
+      description="Review the submitted application, the service result, and the analyst record. Stored scores stay with the credit service."
+    >
       <BackendResultNotice />
       {actionError ? <Alert severity="error">{actionError}</Alert> : null}
       {applicationError ? <Alert severity="warning">{applicationError}</Alert> : null}
@@ -193,6 +197,6 @@ export function AssessmentOverviewPage() {
         onConfirm={() => bureauMutation.mutate()}
         onClose={() => setPendingAction(null)}
       />
-    </Stack>
+    </AssessmentSection>
   )
 }

@@ -26,6 +26,7 @@ export type NavItem = {
   label: string
   to: string
   permission?: string
+  anyPermissions?: readonly string[]
   icon: ComponentType<SvgIconProps>
 }
 
@@ -53,7 +54,7 @@ export const staffNav: NavItem[] = [
     id: 'credit',
     label: 'Credit',
     to: '/staff/credit',
-    permission: 'CREDIT_ASSESSMENT_VIEW',
+    anyPermissions: ['CREDIT_ASSESSMENT_VIEW', 'CREDIT_ASSESSMENT_RUN'],
     icon: FactCheckOutlinedIcon,
   },
   {
@@ -120,5 +121,10 @@ export const customerNav: NavItem[] = [
 ]
 
 export function visibleStaffNav(permissions: readonly string[]): NavItem[] {
-  return staffNav.filter((item) => !item.permission || hasPermission(permissions, item.permission))
+  return staffNav.filter((item) => {
+    if (item.anyPermissions && item.anyPermissions.length > 0) {
+      return item.anyPermissions.some((permission) => hasPermission(permissions, permission))
+    }
+    return !item.permission || hasPermission(permissions, item.permission)
+  })
 }

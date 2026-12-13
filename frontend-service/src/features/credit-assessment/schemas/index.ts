@@ -13,13 +13,7 @@ export const commentSchema = z.object({
 })
 
 export const recommendationSchema = z.object({
-  recommendation: z
-    .string()
-    .trim()
-    .refine(
-      (value) => value === 'APPROVE' || value === 'REJECT' || value === 'REFER' || value === 'REQUEST_INFORMATION',
-      'Choose a recommendation',
-    ),
+  recommendation: z.string().trim().min(1, 'Choose a recommendation'),
   justification: z.string().trim().min(10, 'Enter at least 10 characters').max(2000, 'Use 2000 characters or fewer'),
 })
 

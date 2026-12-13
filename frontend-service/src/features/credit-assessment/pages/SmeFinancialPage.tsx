@@ -2,7 +2,7 @@ import { Alert } from '@mui/material'
 import { AssessmentSection } from '../components/AssessmentSection'
 import { BackendResultNotice } from '../components/BackendResultNotice'
 import { MetricList } from '../components/MetricList'
-import { smeFigures, textOr, yesNo } from '../display'
+import { smeFigures, moneyText, textOr, yesNo } from '../display'
 import { useAssessmentWorkspace } from '../hooks/assessment-context'
 
 export function SmeFinancialPage() {
@@ -26,7 +26,7 @@ export function SmeFinancialPage() {
           { label: 'Business age in months', value: textOr(assessment.inputs?.businessAgeMonths) },
           { label: 'Financial statements available', value: yesNo(assessment.inputs?.financialStatementsAvailable) },
           { label: 'Financial statements audited', value: yesNo(assessment.inputs?.financialStatementsAudited) },
-          { label: 'Account turnover', value: textOr(assessment.inputs?.accountTurnover) },
+          { label: 'Account turnover', value: moneyText(assessment.inputs?.accountTurnover) },
         ]}
       />
     </AssessmentSection>

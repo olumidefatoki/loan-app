@@ -1,1 +1,11 @@
-export {}
+export { CustomerActivityPage } from './CustomerActivityPage'
+export { CustomerDashboardPage } from './CustomerDashboardPage'
+export { CustomerDocumentsPage } from './CustomerDocumentsPage'
+export { CustomerEditPage } from './CustomerEditPage'
+export { CustomerListPage } from './CustomerListPage'
+export { CustomerProfilePage } from './CustomerProfilePage'
+export { CustomerRegistrationPage } from './CustomerRegistrationPage'
+export { CustomerWorkspace } from './CustomerWorkspace'
+export { IndividualOnboardingPage } from './IndividualOnboardingPage'
+export { PartiesPage } from './PartiesPage'
+export { SmeOnboardingPage } from './SmeOnboardingPage'

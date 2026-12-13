@@ -1,1 +1,7 @@
-export {}
+export { BankAccountPage } from './BankAccountPage'
+export { BvnStatusPage, CacStatusPage, NinStatusPage } from './IdentityCheckPage'
+export { KycDashboardPage } from './KycDashboardPage'
+export { KycDecisionPage } from './KycDecisionPage'
+export { KycReviewPage } from './KycReviewPage'
+export { KycWorkspace } from './KycWorkspace'
+export { ScreeningPage } from './ScreeningPage'

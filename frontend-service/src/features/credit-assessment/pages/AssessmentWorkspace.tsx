@@ -2,13 +2,11 @@ import { Stack } from '@mui/material'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Outlet, useParams } from 'react-router'
 import { ErrorState } from '../../../components/feedback/ErrorState'
-import { PageHeader } from '../../../components/navigation/PageHeader'
-import { useAuth } from '../../authentication/hooks/useAuth'
 import { formErrorMessage } from '../../../utils/forms'
 import { hasPermission } from '../../../utils/permissions'
+import { useAuth } from '../../authentication/hooks/useAuth'
 import { AssessmentSectionNav } from '../components/AssessmentSectionNav'
 import { QueryState } from '../components/QueryState'
-import { textOr } from '../display'
 import { AssessmentWorkspaceContext } from '../hooks/assessment-context'
 import { isUuid } from '../ids'
 import { getAssessment, getAssessmentReport, getCustomer, getCustomerKyc, getLoanApplication } from '../services/creditApi'
@@ -92,15 +90,6 @@ export function AssessmentWorkspace() {
             refresh,
           }}
         >
-          <PageHeader
-            title={textOr(assessment.reference, 'Credit assessment')}
-            description="Review the application, the service result, and the analyst record. Stored scores stay with the credit service."
-            breadcrumbs={[
-              { label: 'Credit', to: '/staff/credit' },
-              { label: 'Queue', to: '/staff/credit/queue' },
-              { label: textOr(assessment.reference, 'Assessment') },
-            ]}
-          />
           <Stack spacing={1}>
             <AssessmentSectionNav />
             <Outlet />
