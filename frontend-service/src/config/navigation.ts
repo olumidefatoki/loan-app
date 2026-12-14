@@ -4,6 +4,7 @@ import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettin
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined'
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
+import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurnedInOutlined'
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
 import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined'
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
@@ -19,6 +20,7 @@ import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
 import type { SvgIconProps } from '@mui/material'
 import type { ComponentType } from 'react'
+import { APPROVAL_ACCESS } from '../features/approvals/access'
 import { hasPermission } from '../utils/permissions'
 
 export type NavItem = {
@@ -79,7 +81,7 @@ export const staffNav: NavItem[] = [
     ],
     icon: ShieldOutlinedIcon,
   },
-  { id: 'approvals', label: 'Approvals', to: '/staff/approvals', permission: 'APPROVAL_VIEW', icon: FactCheckOutlinedIcon },
+  { id: 'approvals', label: 'Approvals', to: '/staff/approvals', anyPermissions: APPROVAL_ACCESS, icon: AssignmentTurnedInOutlinedIcon },
   { id: 'offers', label: 'Offers', to: '/staff/offers', permission: 'LOAN_OFFER_VIEW', icon: LocalOfferOutlinedIcon },
   {
     id: 'core-banking',
