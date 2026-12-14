@@ -18,6 +18,26 @@ export function applicationPath(portal: ApplicationPortal, ...parts: string[]): 
   return [root, ...parts.filter((part) => part.length > 0)].join('/')
 }
 
+export function applicationSections(
+  portal: ApplicationPortal,
+  id: string,
+  editable: boolean,
+): { label: string; to: string; end?: boolean }[] {
+  const base = applicationPath(portal, id)
+  const sections: { label: string; to: string; end?: boolean }[] = [
+    { label: 'Details', to: base, end: true },
+    { label: 'Status timeline', to: `${base}/history` },
+    { label: 'Additional information', to: `${base}/information-request` },
+  ]
+  if (editable) {
+    sections.push({ label: 'Continue application', to: `${base}/edit` })
+  }
+  if (portal === 'CUSTOMER') {
+    sections.push({ label: 'Withdraw', to: `${base}/withdraw` })
+  }
+  return sections
+}
+
 export function canOriginateApplication(portal: ApplicationPortal, permissions: readonly string[] | undefined): boolean {
   if (portal === 'CUSTOMER') {
     return true

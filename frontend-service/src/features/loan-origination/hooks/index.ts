@@ -1,1 +1,1 @@
-export {}
+export { useApplicationWorkspace } from './application-context'

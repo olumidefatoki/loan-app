@@ -39,7 +39,9 @@ export function ProductStep({ products, loading, error, selectedId, locked, prod
                 <CardContent>
                   <Typography sx={{ fontWeight: 600 }}>{textOr(item.productName, textOr(item.productCode))}</Typography>
                   <Typography color="text.secondary">
-                    {textOr(item.productCode)} · {optionLabel(CATEGORIES, item.category)} · {optionLabel(SEGMENTS, item.customerSegment)} · {securityLabel(productSecurity(item.category, null))}
+                    {textOr(item.productCode)} · {optionLabel(CATEGORIES, item.category)} · {optionLabel(SEGMENTS, item.customerSegment)}
+                    {item.category === 'SECURED' ? ' · Secured' : ''}
+                    {item.category === 'UNSECURED' ? ' · Unsecured' : ''}
                   </Typography>
                   <Typography color="text.secondary">
                     {moneyLabel(item.minimumAmount, item.currencyCode || 'NGN')} to {moneyLabel(item.maximumAmount, item.currencyCode || 'NGN')}
