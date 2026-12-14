@@ -1,4 +1,19 @@
-/** Live application screens are not built yet. New applications must take products from the active catalogue. */
+export {
+  createApplication,
+  getApplicationHistory,
+  getApplicationSummary,
+  getLoanApplication,
+  getMyCustomer,
+  listApplicationDocuments,
+  listApplications,
+  listMyApplications,
+  requestAdditionalInformation,
+  submitApplication,
+  updateApplication,
+  uploadApplicationDocument,
+  withdrawApplication,
+} from './applicationApi'
+
 export { listProductsForNewApplications } from '../../loan-products/services'
 
-export const integrationStatus = 'pending' as const
+export const integrationStatus = 'live' as const
