@@ -1,2 +1,25 @@
-/** Live API integration for this module has not been built. Do not present sample records as bank data. */
-export const integrationStatus = 'pending' as const
+export {
+  acceptGuarantee,
+  allocateCollateral,
+  createCollateral,
+  createGuarantor,
+  decideValuation,
+  downloadCollateralDocument,
+  downloadGuarantorDocument,
+  getCollateral,
+  getGuarantor,
+  linkGuarantor,
+  listApplicationCollaterals,
+  listApplicationGuarantors,
+  listCollaterals,
+  listEntityAudit,
+  releaseCollateral,
+  submitValuation,
+  updateCollateral,
+  uploadCollateralDocument,
+  uploadGuarantorDocument,
+  verifyCollateral,
+  verifyGuarantor,
+} from './collateralApi'
+
+export const integrationStatus = 'live' as const
