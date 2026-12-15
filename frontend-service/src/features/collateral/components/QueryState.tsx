@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { ErrorState } from '../../../components/feedback/ErrorState'
-import { LoadingState } from '../../../components/feedback/LoadingState'
+import { QueryState as SharedQueryState } from '../../../components/feedback/QueryState'
 import { collateralErrorText } from '../formErrors'
 
 type QueryStateProps = {
@@ -12,17 +11,16 @@ type QueryStateProps = {
 }
 
 export function QueryState({ isLoading, error, onRetry, loadingLabel, children }: QueryStateProps) {
-  if (isLoading) {
-    return <LoadingState label={loadingLabel} />
-  }
-  if (error) {
-    return (
-      <ErrorState
-        title="The collateral service could not be loaded"
-        message={collateralErrorText(error, 'Try again in a moment.')}
-        onRetry={onRetry}
-      />
-    )
-  }
-  return children
+  return (
+    <SharedQueryState
+      isLoading={isLoading}
+      error={error}
+      onRetry={onRetry}
+      loadingLabel={loadingLabel}
+      title="The collateral service could not be loaded"
+      formatError={collateralErrorText}
+    >
+      {children}
+    </SharedQueryState>
+  )
 }

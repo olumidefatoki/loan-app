@@ -1,6 +1,4 @@
 import { Outlet, type RouteObject } from 'react-router'
-import { PendingModulePage } from '../../components/feedback/PendingModulePage'
-import { RequirePermission } from '../authentication/components/RequirePermission'
 import { RequireComplianceAccess } from './components/RequireComplianceAccess'
 import {
   ActivityHistoryPage,
@@ -46,13 +44,5 @@ export const staffModuleRoutes: RouteObject[] = [
         ],
       },
     ],
-  },
-  {
-    path: 'complaints',
-    element: (
-      <RequirePermission permission="COMPLAINT_VIEW">
-        <PendingModulePage title="Complaints" />
-      </RequirePermission>
-    ),
   },
 ]

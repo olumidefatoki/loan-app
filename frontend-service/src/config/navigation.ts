@@ -93,7 +93,7 @@ export const staffNav: NavItem[] = [
     id: 'core-banking',
     label: 'Core banking',
     to: '/staff/core-banking',
-    permission: 'INTEGRATION_VIEW',
+    anyPermissions: ['INTEGRATION_VIEW', 'INTEGRATION_OPERATE', 'SYSTEM_CONFIGURE', 'REPORT_VIEW', 'LOAN_DISBURSE'],
     icon: AccountBalanceOutlinedIcon,
   },
   {
@@ -130,7 +130,7 @@ export const staffNav: NavItem[] = [
     id: 'complaints',
     label: 'Complaints',
     to: '/staff/complaints',
-    permission: 'COMPLAINT_VIEW',
+    anyPermissions: ['COMPLAINT_VIEW', 'COMPLAINT_MANAGE'],
     icon: ReportProblemOutlinedIcon,
   },
 ]
@@ -140,6 +140,7 @@ export const customerNav: NavItem[] = [
   { id: 'applications', label: 'Applications', to: '/customer/applications', icon: DescriptionOutlinedIcon },
   { id: 'loans', label: 'Loans', to: '/customer/loans', icon: PaymentsOutlinedIcon },
   { id: 'offers', label: 'Offers', to: '/customer/offers', icon: LocalOfferOutlinedIcon },
+  { id: 'complaints', label: 'Complaints', to: '/customer/complaints', icon: ReportProblemOutlinedIcon },
   { id: 'profile', label: 'Profile', to: '/customer/profile', icon: PersonOutlinedIcon },
 ]
 

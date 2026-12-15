@@ -1,1 +1,1 @@
-export {}
+export { RequireCoreAccess } from './RequireCoreAccess'

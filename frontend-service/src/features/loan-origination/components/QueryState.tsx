@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { ErrorState } from '../../../components/feedback/ErrorState'
-import { LoadingState } from '../../../components/feedback/LoadingState'
+import { QueryState as SharedQueryState } from '../../../components/feedback/QueryState'
 import { applicationErrorText } from '../formErrors'
 
 type QueryStateProps = {
@@ -12,17 +11,16 @@ type QueryStateProps = {
 }
 
 export function QueryState({ isLoading, error, onRetry, loadingLabel, children }: QueryStateProps) {
-  if (isLoading) {
-    return <LoadingState label={loadingLabel} />
-  }
-  if (error) {
-    return (
-      <ErrorState
-        title="The loan application could not be loaded"
-        message={applicationErrorText(error, 'Try again in a moment.')}
-        onRetry={onRetry}
-      />
-    )
-  }
-  return children
+  return (
+    <SharedQueryState
+      isLoading={isLoading}
+      error={error}
+      onRetry={onRetry}
+      loadingLabel={loadingLabel}
+      title="The loan application could not be loaded"
+      formatError={applicationErrorText}
+    >
+      {children}
+    </SharedQueryState>
+  )
 }

@@ -94,6 +94,11 @@ const TONES: Record<string, ChipColor> = {
   DISABLED: 'error',
   LOCKED: 'error',
   CANCELLED: 'error',
+  RESOLVED: 'success',
+  SUCCESSFUL: 'success',
+  INITIATED: 'info',
+  UNKNOWN: 'warning',
+  RECONCILIATION_REQUIRED: 'error',
 }
 
 function labelFor(status: string): string {

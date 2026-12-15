@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react'
-import { ErrorState } from '../../../components/feedback/ErrorState'
-import { LoadingState } from '../../../components/feedback/LoadingState'
-import { formErrorMessage } from '../../../utils/forms'
+import { QueryState as SharedQueryState } from '../../../components/feedback/QueryState'
 
 type QueryStateProps = {
   isLoading: boolean
@@ -12,17 +10,15 @@ type QueryStateProps = {
 }
 
 export function QueryState({ isLoading, error, onRetry, loadingLabel, children }: QueryStateProps) {
-  if (isLoading) {
-    return <LoadingState label={loadingLabel} />
-  }
-  if (error) {
-    return (
-      <ErrorState
-        title="The approval service could not be loaded"
-        message={formErrorMessage(error, 'Try again in a moment.')}
-        onRetry={onRetry}
-      />
-    )
-  }
-  return children
+  return (
+    <SharedQueryState
+      isLoading={isLoading}
+      error={error}
+      onRetry={onRetry}
+      loadingLabel={loadingLabel}
+      title="The approval service could not be loaded"
+    >
+      {children}
+    </SharedQueryState>
+  )
 }
