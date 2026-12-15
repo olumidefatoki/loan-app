@@ -13,7 +13,9 @@ import { SessionExpiredPage } from '../features/authentication/pages/SessionExpi
 import { StaffLoginPage } from '../features/authentication/pages/StaffLoginPage'
 import { StaffMfaPage } from '../features/authentication/pages/StaffMfaPage'
 import { VerifyOtpPage } from '../features/authentication/pages/VerifyOtpPage'
+import { staffModuleRoutes as administrationRoutes } from '../features/administration/routes'
 import { staffModuleRoutes as approvalRoutes } from '../features/approvals/routes'
+import { staffModuleRoutes as auditRoutes } from '../features/audit/routes'
 import { staffModuleRoutes as collateralRoutes } from '../features/collateral/routes'
 import { staffModuleRoutes as collectionsRoutes } from '../features/collections/routes'
 import { staffModuleRoutes as complianceRoutes } from '../features/compliance/routes'
@@ -85,6 +87,8 @@ const appRoutes: RouteObject[] = [
           ...collectionsRoutes,
           ...reportRoutes,
           ...complianceRoutes,
+          ...auditRoutes,
+          ...administrationRoutes,
         ],
       },
     ],

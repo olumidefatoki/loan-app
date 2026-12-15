@@ -1,2 +1,2 @@
-export { integrationStatus } from './services'
 export { staffModuleRoutes } from './routes'
+export { integrationStatus } from './services'

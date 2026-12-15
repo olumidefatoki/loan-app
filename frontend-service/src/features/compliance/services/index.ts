@@ -1,2 +1,3 @@
-/** Live API integration for this module has not been built. Do not present sample records as bank data. */
-export const integrationStatus = 'pending' as const
+export { assignCase, escalateCase, getCase, listAlerts, listCases, recordNote, resolveCase } from './complianceApi'
+
+export const integrationStatus = 'live' as const

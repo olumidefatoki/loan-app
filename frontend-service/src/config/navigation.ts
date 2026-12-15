@@ -17,10 +17,12 @@ import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined'
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined'
 import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined'
 import RuleOutlinedIcon from '@mui/icons-material/RuleOutlined'
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
 import type { SvgIconProps } from '@mui/material'
 import type { ComponentType } from 'react'
+import { ADMINISTRATION_ENTRY } from '../features/administration/access'
 import { APPROVAL_ACCESS } from '../features/approvals/access'
 import { COLLECTIONS_ACCESS } from '../features/collections/access'
 import { SERVICING_READ } from '../features/loan-servicing/access'
@@ -117,6 +119,13 @@ export const staffNav: NavItem[] = [
     icon: GavelOutlinedIcon,
   },
   { id: 'audit', label: 'Audit', to: '/staff/audit', permission: 'AUDIT_VIEW', icon: HistoryOutlinedIcon },
+  {
+    id: 'administration',
+    label: 'Administration',
+    to: '/staff/administration',
+    anyPermissions: ADMINISTRATION_ENTRY,
+    icon: SettingsOutlinedIcon,
+  },
   {
     id: 'complaints',
     label: 'Complaints',
