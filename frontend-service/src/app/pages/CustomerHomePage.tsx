@@ -1,4 +1,5 @@
-import { Card, CardContent, Stack, Typography } from '@mui/material'
+import { Button, Card, CardContent, Stack, Typography } from '@mui/material'
+import { Link as RouterLink } from 'react-router'
 import { EmptyState } from '../../components/feedback/EmptyState'
 import { PageHeader } from '../../components/navigation/PageHeader'
 import { StatusChip } from '../../components/feedback/StatusChip'
@@ -13,7 +14,7 @@ export function CustomerHomePage() {
     <>
       <PageHeader
         title={`Hello, ${name}`}
-        description="Applications and offers load from the bank. Loan accounts will show here when loan servicing is connected. Sample balances are not shown."
+        description="Applications, offers, and loan accounts load from the bank. Balances are on the Loans screen, using the figures the loan account service returns."
       />
       <Stack spacing={2}>
         <Card>
@@ -28,9 +29,12 @@ export function CustomerHomePage() {
           </CardContent>
         </Card>
         <EmptyState
-          title="No live lending records on this screen"
-          description="Open Applications or Offers for records from the bank. Loan accounts stay on the Loans screen until loan servicing is connected."
+          title="Loan accounts are on the Loans screen"
+          description="Open Loans for schedules, repayments, and balances returned by the bank. This home screen does not show sample balances."
         />
+        <Button component={RouterLink} to="/customer/loans" variant="contained" sx={{ alignSelf: 'flex-start' }}>
+          Loan accounts
+        </Button>
       </Stack>
     </>
   )

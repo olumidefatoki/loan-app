@@ -21,6 +21,7 @@ import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
 import type { SvgIconProps } from '@mui/material'
 import type { ComponentType } from 'react'
 import { APPROVAL_ACCESS } from '../features/approvals/access'
+import { SERVICING_READ } from '../features/loan-servicing/access'
 import { hasPermission } from '../utils/permissions'
 
 export type NavItem = {
@@ -94,7 +95,7 @@ export const staffNav: NavItem[] = [
     id: 'loans',
     label: 'Loan servicing',
     to: '/staff/loans',
-    permission: 'REPAYMENT_VIEW',
+    anyPermissions: SERVICING_READ,
     icon: PaymentsOutlinedIcon,
   },
   {
