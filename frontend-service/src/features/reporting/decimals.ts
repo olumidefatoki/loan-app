@@ -1,0 +1,55 @@
+const DECIMAL_KEYS = [
+  'amount',
+  'averageLoanSize',
+  'collectionCash',
+  'collectionRate',
+  'contractualDue',
+  'defaultRate',
+  'denominator',
+  'disbursementPrincipal',
+  'fees',
+  'feesPaid',
+  'generalLedger',
+  'generalLedgerExpense',
+  'income',
+  'interest',
+  'interestPaid',
+  'linkedPostedRepayment',
+  'nextRepaymentAmount',
+  'nonPerformingPrincipal',
+  'outstandingInterest',
+  'outstandingPenalties',
+  'outstandingPrincipal',
+  'overduePrincipal',
+  'par30',
+  'par30Principal',
+  'par60',
+  'par60Principal',
+  'par90',
+  'par90Principal',
+  'penalties',
+  'penaltiesPaid',
+  'postedRepaymentCash',
+  'principal',
+  'principalPaid',
+  'recoveryAmount',
+  'recoveryVariance',
+  'rejectionRate',
+  'approvalRate',
+  'subledger',
+  'totalDisbursements',
+  'totalRepaymentCollections',
+  'turnaroundDays',
+  'uncollectibleExposure',
+  'variance',
+] as const
+
+const DECIMAL_PATTERN = new RegExp(
+  `"(${DECIMAL_KEYS.join('|')})"\\s*:\\s*(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)`,
+  'g',
+)
+
+/** Parses reporting JSON while keeping money and ratio fields as strings. */
+export function preserveDecimalJson(payload: string): unknown {
+  return JSON.parse(payload.replace(DECIMAL_PATTERN, '"$1":"$2"')) as unknown
+}

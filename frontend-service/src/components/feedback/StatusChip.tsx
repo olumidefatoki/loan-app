@@ -65,6 +65,8 @@ const TONES: Record<string, ChipColor> = {
   RETURN: 'warning',
   EXPIRE: 'default',
   PENDING: 'warning',
+  RUNNING: 'info',
+  READY: 'success',
   PENDING_APPROVAL: 'warning',
   PENDING_DATA: 'warning',
   PENDING_INFORMATION: 'warning',

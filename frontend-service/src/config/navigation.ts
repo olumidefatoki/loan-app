@@ -24,6 +24,7 @@ import type { ComponentType } from 'react'
 import { APPROVAL_ACCESS } from '../features/approvals/access'
 import { COLLECTIONS_ACCESS } from '../features/collections/access'
 import { SERVICING_READ } from '../features/loan-servicing/access'
+import { REPORTING_ENTRY } from '../features/reporting/access'
 import { hasPermission } from '../utils/permissions'
 
 export type NavItem = {
@@ -107,7 +108,7 @@ export const staffNav: NavItem[] = [
     anyPermissions: COLLECTIONS_ACCESS,
     icon: AccountBalanceWalletOutlinedIcon,
   },
-  { id: 'reports', label: 'Reports', to: '/staff/reports', permission: 'REPORT_VIEW', icon: AssessmentOutlinedIcon },
+  { id: 'reports', label: 'Reports', to: '/staff/reports', anyPermissions: REPORTING_ENTRY, icon: AssessmentOutlinedIcon },
   {
     id: 'compliance',
     label: 'Compliance',
