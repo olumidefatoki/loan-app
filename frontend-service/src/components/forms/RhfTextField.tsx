@@ -35,6 +35,7 @@ export function RhfTextField<T extends FieldValues>({
           helperText={fieldState.error?.message}
           slotProps={{
             htmlInput: { inputMode },
+            inputLabel: type === 'date' ? { shrink: true } : undefined,
           }}
         />
       )}

@@ -13,7 +13,7 @@ export function CustomerHomePage() {
     <>
       <PageHeader
         title={`Hello, ${name}`}
-        description="Applications, offers, and loans will show here when those services are connected. Sample balances are not shown."
+        description="Applications and offers load from the bank. Loan accounts will show here when loan servicing is connected. Sample balances are not shown."
       />
       <Stack spacing={2}>
         <Card>
@@ -29,7 +29,7 @@ export function CustomerHomePage() {
         </Card>
         <EmptyState
           title="No live lending records on this screen"
-          description="Open Applications, Offers, or Loans when you are ready. Those screens stay empty until they call the bank API."
+          description="Open Applications or Offers for records from the bank. Loan accounts stay on the Loans screen until loan servicing is connected."
         />
       </Stack>
     </>

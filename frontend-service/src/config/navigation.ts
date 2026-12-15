@@ -82,7 +82,7 @@ export const staffNav: NavItem[] = [
     icon: ShieldOutlinedIcon,
   },
   { id: 'approvals', label: 'Approvals', to: '/staff/approvals', anyPermissions: APPROVAL_ACCESS, icon: AssignmentTurnedInOutlinedIcon },
-  { id: 'offers', label: 'Offers', to: '/staff/offers', permission: 'LOAN_OFFER_VIEW', icon: LocalOfferOutlinedIcon },
+  { id: 'offers', label: 'Offers', to: '/staff/offers', anyPermissions: ['LOAN_OFFER_VIEW', 'LOAN_OFFER_MANAGE'], icon: LocalOfferOutlinedIcon },
   {
     id: 'core-banking',
     label: 'Core banking',
