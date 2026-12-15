@@ -11,6 +11,7 @@ import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined'
 import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined'
+import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined'
 import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined'
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined'
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined'
@@ -21,6 +22,7 @@ import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
 import type { SvgIconProps } from '@mui/material'
 import type { ComponentType } from 'react'
 import { APPROVAL_ACCESS } from '../features/approvals/access'
+import { COLLECTIONS_ACCESS } from '../features/collections/access'
 import { SERVICING_READ } from '../features/loan-servicing/access'
 import { hasPermission } from '../utils/permissions'
 
@@ -102,8 +104,8 @@ export const staffNav: NavItem[] = [
     id: 'collections',
     label: 'Collections',
     to: '/staff/collections',
-    permission: 'COLLECTION_VIEW',
-    icon: PaymentsOutlinedIcon,
+    anyPermissions: COLLECTIONS_ACCESS,
+    icon: AccountBalanceWalletOutlinedIcon,
   },
   { id: 'reports', label: 'Reports', to: '/staff/reports', permission: 'REPORT_VIEW', icon: AssessmentOutlinedIcon },
   {
